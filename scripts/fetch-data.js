@@ -7,6 +7,7 @@
       node scripts/fetch-data.js            holen und speichern
       node scripts/fetch-data.js --dry      nur holen und prüfen, nichts speichern
       node scripts/fetch-data.js --debug    zusätzlich Beispiel-Einträge der Feeds ausgeben
+      node scripts/fetch-data.js --full     alle Runden neu holen statt nur der letzten zwei
 
   Quellen (alle öffentlich, ohne Login):
    - F1 Fantasy Feeds:   Fantasy-Punkte je Fahrer und Team und Rennen   (inoffiziell, nicht dokumentiert)
@@ -24,6 +25,8 @@ const OPENF1 = 'https://api.openf1.org/v1';
 const MAX_ROUNDS = 30;
 const DRY = process.argv.includes('--dry');
 const DEBUG = process.argv.includes('--debug');
+const FULL = process.argv.includes('--full');
+const DATA_VERSION = 2; // erhöhen, wenn alte Runden wegen einer Korrektur neu geholt werden müssen
 
 /* ---------- Bekannte Fahrer und Teams (Namen wie in der App) ---------- */
 const TEAMS = {
@@ -131,9 +134,14 @@ function parseFantasyRound(json) {
     const posName = String(pick(e, ['PositionName', 'Position', 'PlayerType', 'Type']) || '').toLowerCase();
     const isConstructor = /construct|team/.test(posName);
     const drv = isConstructor ? null : canonDriver(rawName);
+    // Der Feed führt Fahrer nach einem Teamwechsel manchmal doppelt: der alte Eintrag ist inaktiv
+    // (IsActive 0) und hat 0 Punkte. Ein aktiver Eintrag hat immer Vorrang.
+    const active = !(e.IsActive === 0 || e.IsActive === '0' || e.IsActive === false);
     if (drv) {
+      const had = res.drivers[drv.name];
+      if (had && had.active && !active) continue;
       const t = canonTeam(rawTeam) || drv.team;
-      res.drivers[drv.name] = { team: t, round, total, code };
+      res.drivers[drv.name] = { team: t, round, total, code, active };
       continue;
     }
     const tm = canonTeam(rawName) || (isConstructor ? canonTeam(rawTeam) : null);
@@ -230,7 +238,10 @@ async function main() {
 
   const prev = await loadPrev();
   const prevLast = prev ? prev.lastScored || 0 : 0;
-  const refetchFrom = Math.max(1, prevLast - 1); // die letzten zwei Runden neu holen (Strafen ändern Punkte nachträglich)
+  // Normal: die letzten zwei Runden neu holen (Strafen ändern Punkte nachträglich).
+  // Alles neu holen mit --full oder wenn die gespeicherten Daten aus einer älteren Skriptversion stammen.
+  const full = FULL || !prev || (prev.v || 1) < DATA_VERSION;
+  const refetchFrom = full ? 1 : Math.max(1, prevLast - 1);
   const prevD = {}, prevT = {};
   if (prev) { prev.drivers.forEach(d => { prevD[d.name] = d; }); prev.teams.forEach(t => { prevT[t.name] = t; }); }
 
@@ -338,7 +349,7 @@ async function main() {
   const maxLen = Math.max(existing, 1);
   const fill = a => Array.from({ length: maxLen }, (_, i) => (a[i] === undefined ? null : a[i]));
   const out = {
-    v: 1, season: SEASON, updated: new Date().toISOString(), lastScored,
+    v: DATA_VERSION, season: SEASON, updated: new Date().toISOString(), lastScored,
     rounds: (schedule.length ? schedule : Array.from({ length: maxLen }, (_, i) => ({ r: i + 1, name: 'Rennen ' + (i + 1) })))
       .filter(x => x.r <= Math.max(existing, lastScored)).map(x => ({ r: x.r, name: x.name })),
     next: (() => {
