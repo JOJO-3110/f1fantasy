@@ -1,68 +1,64 @@
-"""Zeichnet die Streckenumrisse aus echten GPS-Daten (FastF1) und schreibt sie nach strecken.js.
-Einmalig nötig, wenn eine neue Strecke dazukommt: LISTE ergänzen und das Skript laufen lassen."""
-import os
-import numpy as np, fastf1
+"""Schreibt die Streckenumrisse nach strecken.js.
+Quelle: Streckenkarten von MultiViewer (echte GPS-Daten), die Nummern der Strecken kommen von OpenF1.
+Einmalig nötig, wenn eine neue Strecke dazukommt: ORTE ergänzen und das Skript laufen lassen.
+Schon vorhandene Strecken bleiben erhalten, wenn es für sie nichts Neueres gibt."""
+import json, math, os, re, time, urllib.request
 
-LISTE = {
-    'bahrain': (2024, 'Bahrain'), 'jeddah': (2024, 'Saudi Arabia'), 'melbourne': (2024, 'Australia'),
-    'suzuka': (2024, 'Japan'), 'shanghai': (2024, 'China'), 'miami': (2024, 'Miami'),
-    'montreal': (2024, 'Canada'), 'monaco': (2024, 'Monaco'), 'barcelona': (2024, 'Spain'),
-    'portimao': (2021, 'Portugal'), 'silverstone': (2024, 'Great Britain'), 'spielberg': (2024, 'Austria'),
-    'spa': (2024, 'Belgium'), 'budapest': (2024, 'Hungary'), 'zandvoort': (2024, 'Netherlands'),
-    'monza': (2024, 'Italy'), 'madrid': (2026, 'Madrid'), 'istanbul': (2021, 'Turkey'),
-    'baku': (2024, 'Azerbaijan'), 'singapur': (2024, 'Singapore'), 'austin': (2024, 'United States'),
-    'mexiko': (2024, 'Mexico'), 'interlagos': (2024, 'São Paulo'), 'vegas': (2024, 'Las Vegas'),
-    'lusail': (2024, 'Qatar'), 'yasmarina': (2024, 'Abu Dhabi'),
+ORTE = {
+    'bahrain': 'sakhir|bahrain', 'jeddah': 'jeddah', 'melbourne': 'melbourne', 'suzuka': 'suzuka', 'shanghai': 'shanghai',
+    'miami': 'miami', 'montreal': 'montr', 'monaco': 'monaco|monte', 'barcelona': 'barcelona|catalunya|montmel',
+    'silverstone': 'silverstone', 'spielberg': 'spielberg', 'spa': 'spa-franc|stavelot', 'budapest': 'budapest|hungaroring',
+    'zandvoort': 'zandvoort', 'monza': 'monza', 'madrid': 'madri', 'baku': 'baku', 'singapur': 'singapore|marina bay',
+    'austin': 'austin', 'mexiko': 'mexico', 'interlagos': 'paulo|interlagos', 'vegas': 'las vegas', 'lusail': 'lusail|losail',
+    'yasmarina': 'yas ',
 }
+DATEI = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'strecken.js')
+
+def hole(url):
+    for versuch in range(4):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'strecken-skript'}), timeout=30) as r:
+                return json.load(r)
+        except Exception as e:
+            fehler = e
+            time.sleep(3 * (versuch + 1))
+    raise fehler
 
 def vereinfachen(p, tol):
     if len(p) < 3:
         return p
-    a, b = p[0], p[-1]
-    d = b - a
-    n = np.hypot(*d)
-    q = p - a
-    dist = np.abs(d[0] * q[:, 1] - d[1] * q[:, 0]) / n if n > 1e-9 else np.hypot(q[:, 0], q[:, 1])
-    i = int(dist.argmax())
+    (ax, ay), (bx, by) = p[0], p[-1]
+    n = math.hypot(bx - ax, by - ay)
+    dist = [abs((bx - ax) * (y - ay) - (by - ay) * (x - ax)) / n if n > 1e-9 else math.hypot(x - ax, y - ay) for x, y in p]
+    i = max(range(len(p)), key=dist.__getitem__)
     if dist[i] <= tol:
-        return np.array([a, b])
-    return np.vstack([vereinfachen(p[:i + 1], tol)[:-1], vereinfachen(p[i:], tol)])
+        return [p[0], p[-1]]
+    return vereinfachen(p[:i + 1], tol)[:-1] + vereinfachen(p[i:], tol)
 
-aus, fehler = {}, []
-def runde(jahr, name):
-    s = fastf1.get_session(jahr, name, 'Q')
-    s.load(laps=True, telemetry=True, weather=False, messages=False)
-    return s, s.laps.pick_fastest().get_pos_data()
+aus = {}
+if os.path.exists(DATEI):
+    aus = dict(re.findall(r"^  (\w+): '([^']+)'", open(DATEI, encoding='utf-8').read(), re.M))
 
-# Neuere Rennen sind ohne F1-Konto oft gesperrt, darum notfalls ein älteres Jahr derselben Strecke
-for key, (jahr, name) in LISTE.items():
-    try:
-        for j in [jahr] + [x for x in range(2025, 2017, -1) if x < jahr]:
-            try:
-                s, pos = runde(j, name)
-                break
-            except Exception as e:
-                print('  ', key, j, repr(e)[:90], flush=True)
-        else:
-            raise RuntimeError('kein Jahr verfügbar')
-        p = pos[['X', 'Y']].to_numpy(float)
-        p = p[~np.isnan(p).any(axis=1)]
+erledigt = set()
+for jahr in (2026, 2025, 2024, 2023):
+    for m in hole(f'https://api.openf1.org/v1/meetings?year={jahr}'):
+        ort = f"{m.get('location')} {m.get('circuit_short_name')}".lower()
+        key = next((k for k, r in ORTE.items() if re.search(r, ort)), None)
+        if not key or key in erledigt or 'test' in m['meeting_name'].lower():
+            continue
         try:
-            w = s.get_circuit_info().rotation / 180 * np.pi
-        except Exception:
-            w = 0.0
-        p = p @ np.array([[np.cos(w), np.sin(w)], [-np.sin(w), np.cos(w)]])
-        p[:, 1] *= -1
-        p -= p.min(axis=0)
-        p *= 1000 / p.max()
-        r = vereinfachen(p, 2.5).round().astype(int)
-        aus[key] = r.tolist()
-        print('OK', key, j, s.event['EventName'], s.event['Location'], len(r), flush=True)
-    except Exception as e:
-        fehler.append(key)
-        print('FEHLER', key, repr(e)[:200], flush=True)
+            c = hole(f"https://api.multiviewer.app/api/v1/circuits/{m['circuit_key']}/{jahr}")
+            w = math.radians(c.get('rotation') or 0)
+            p = [(x * math.cos(w) - y * math.sin(w), -(x * math.sin(w) + y * math.cos(w))) for x, y in zip(c['x'], c['y'])]
+            x0, y0 = min(a for a, _ in p), min(b for _, b in p)
+            s = 1000 / max(max(a for a, _ in p) - x0, max(b for _, b in p) - y0)
+            aus[key] = ' '.join(f'{round(a)},{round(b)}' for a, b in vereinfachen([((a - x0) * s, (b - y0) * s) for a, b in p], 2.5))
+            erledigt.add(key)
+            print('OK', key, jahr, ort, len(p), flush=True)
+        except Exception as e:
+            print('FEHLER', key, jahr, ort, repr(e)[:120], flush=True)
 
-zeilen = ',\n'.join(f"  {k}: '" + ' '.join(f'{x},{y}' for x, y in v) + "'" for k, v in aus.items())
-open(os.path.join(os.path.dirname(__file__), '..', 'strecken.js'), 'w', encoding='utf-8').write(
-    '/* Streckenumrisse aus echten GPS-Daten, erzeugt mit tools/strecken.py */\nconst STRECKEN = {\n' + zeilen + '\n};\n')
-print('fehlt:', fehler)
+with open(DATEI, 'w', encoding='utf-8') as f:
+    f.write('/* Streckenumrisse aus echten GPS-Daten, erzeugt mit tools/strecken.py */\nconst STRECKEN = {\n'
+            + ',\n'.join(f"  {k}: '{v}'" for k, v in aus.items()) + '\n};\n')
+print('fehlt:', [k for k in ORTE if k not in aus], 'nicht neu:', [k for k in ORTE if k not in erledigt])
