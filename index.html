@@ -986,6 +986,7 @@ button.tw:hover{background:var(--panel2)}
 .mb .squad,.mb .squad.me{padding:0}
 </style>
 <script src="strecken.js"></script>
+<script src="kalender.js"></script>
 </head>
 <body>
 
@@ -1388,7 +1389,7 @@ const SILS='<svg viewBox="0 0 150 170" aria-hidden="true"><circle cx="75" cy="58
 async function loadF1(){
   try{
     const v=await dbR('f1data');
-    if(v&&Array.isArray(v.drivers)&&v.drivers.length&&Array.isArray(v.teams)&&v.teams.length){DATA=v;applyF1();rTrackBg();return true;}
+    if(v&&Array.isArray(v.drivers)&&v.drivers.length&&Array.isArray(v.teams)&&v.teams.length){DATA=v;applyF1();fixNext();rTrackBg();return true;}
   }catch{}
   return false;
 }
@@ -2549,6 +2550,13 @@ function towerHtml(ranking,tot,prev){
 /* ===================== STRECKEN UND FLAGGEN ===================== */
 const RACES=[[/malaysia|sepang/,'','my','Malaysia'],[/bahrain|sakhir/,'bahrain','bh','Bahrain'],[/jeddah|saudi/,'jeddah','sa','Saudi-Arabien'],[/albert park|melbourne|australia/,'melbourne','au','Australien'],[/suzuka|japan/,'suzuka','jp','Japan'],[/shanghai|chin/,'shanghai','cn','China'],[/miami/,'miami','us','Miami'],[/villeneuve|montreal|canad/,'montreal','ca','Kanada'],[/monaco|monte.?carlo/,'monaco','mc','Monaco'],[/catalunya|barcelona/,'barcelona','es','Barcelona'],[/madr|spain|spanish/,'madrid','es','Madrid'],[/portim|algarve|portug/,'portimao','pt','Portugal'],[/silverstone|british|great britain|united kingdom/,'silverstone','gb','Großbritannien'],[/red bull ring|spielberg|austria/,'spielberg','at','Österreich'],[/francorchamps|belg/,'spa','be','Belgien'],[/hungar|budapest/,'budapest','hu','Ungarn'],[/zandvoort|dutch|netherlands/,'zandvoort','nl','Niederlande'],[/imola|emilia/,'','it','Imola'],[/monza|ital/,'monza','it','Italien'],[/istanbul|turk/,'istanbul','tr','Türkei'],[/baku|azerba/,'baku','az','Aserbaidschan'],[/singapore|marina bay/,'singapur','sg','Singapur'],[/las vegas/,'vegas','us','Las Vegas'],[/americas|austin|united states|\busa\b/,'austin','us','USA'],[/mexic|hermanos/,'mexiko','mx','Mexiko'],[/paulo|interlagos|brazil/,'interlagos','br','Brasilien'],[/losail|lusail|qatar/,'lusail','qa','Katar'],[/yas marina|abu dhabi|emirates|\buae\b/,'yasmarina','ae','Abu Dhabi']];
 /* o: Rennen mit name und, wenn bekannt, circuit, place, country. Die Strecke ist am genauesten, darum zuerst. */
+/* Direkt nach dem Saisonstart gehören die F1-Daten noch zur alten Saison. Dann kommt das nächste Rennen aus kalender.js. */
+function fixNext(){
+  if(!DATA)return;const other=(DATA.season||2026)!==YEAR();
+  if(!other&&!(DATA.pre&&!DATA.next))return;
+  const l=typeof KALENDER!=='undefined'&&KALENDER[YEAR()]||[];
+  DATA.next=l.find(x=>new Date(x.date+'T'+x.time).getTime()+3*36e5>Date.now())||null;
+}
 function raceInfo(o){
   if(o)for(const t of [o.circuit,o.name,o.place,o.country]){
     if(!t)continue;const s=ascii(t).toLowerCase(),x=RACES.find(q=>q[0].test(s));
@@ -3580,7 +3588,7 @@ let INTRO={y:0,i:0,t:null,champ:null};
 const INTRO_WAIT=[1300,3300,3000,3000];
 function introSeen(y){try{localStorage.setItem('f1_saison',String(y));}catch{}}
 async function seasonIntro(y){
-  introSeen(y);INTRO={y,i:0,t:null,champ:null};introStep();
+  fixNext();rTrackBg();introSeen(y);INTRO={y,i:0,t:null,champ:null};introStep();
   let rec=SEASONS.find(s=>s.year===y-1);
   try{if(!rec)rec=await dbR('season_'+(y-1));if(!Object.keys(PROF).length)await loadProfiles();}catch{}
   if(INTRO.y===y&&rec&&Array.isArray(rec.ranking)&&PLAYERS[rec.ranking[0]])INTRO.champ={pi:rec.ranking[0],tot:rec.tot};

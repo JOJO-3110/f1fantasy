@@ -16,6 +16,7 @@
    - formula1.com:       aktuelle Fahrerfotos der Saison (Fahrerseite)
 */
 
+const KALENDER = require('../kalender.js');
 let SEASON = Number(process.env.SEASON || 0); // sonst die Saison aus dem Spielstand der App, siehe loadSeason()
 const SUPA_URL = process.env.SUPABASE_URL || 'https://tbvqxbyadzolltlgsoxv.supabase.co';
 const SUPA_KEY = process.env.SUPABASE_KEY || 'sb_publishable_pCsMLm-fostNAK1ZOvcAFA_57alHKxi';
@@ -276,7 +277,8 @@ async function main() {
   const prevD = {}, prevT = {};
   if (prev) { prev.drivers.forEach(d => { prevD[d.name] = d; }); prev.teams.forEach(t => { prevT[t.name] = t; }); }
 
-  const schedule = await loadSchedule();
+  let schedule = await loadSchedule();
+  if (!schedule.length && KALENDER[SEASON]) { schedule = KALENDER[SEASON]; log('Kalender aus kalender.js, Jolpica kennt die Saison noch nicht'); }
   log(`Kalender: ${schedule.length} Rennen`);
   const today = new Date().toISOString().slice(0, 10);
   // Vor dem ersten Rennen einer neuen Saison liefert der Fantasy-Feed noch die alten Punkte
