@@ -16,7 +16,7 @@
    - formula1.com:       aktuelle Fahrerfotos der Saison (Fahrerseite)
 */
 
-const SEASON = Number(process.env.SEASON || 2026);
+let SEASON = Number(process.env.SEASON || 0); // sonst die Saison aus dem Spielstand der App, siehe loadSeason()
 const SUPA_URL = process.env.SUPABASE_URL || 'https://tbvqxbyadzolltlgsoxv.supabase.co';
 const SUPA_KEY = process.env.SUPABASE_KEY || 'sb_publishable_pCsMLm-fostNAK1ZOvcAFA_57alHKxi';
 const FANTASY = 'https://fantasy.formula1.com/feeds';
@@ -26,7 +26,7 @@ const MAX_ROUNDS = 30;
 const DRY = process.argv.includes('--dry');
 const DEBUG = process.argv.includes('--debug');
 const FULL = process.argv.includes('--full');
-const DATA_VERSION = 2; // erhöhen, wenn alte Runden wegen einer Korrektur neu geholt werden müssen
+const DATA_VERSION = 3; // erhöhen, wenn alte Runden wegen einer Korrektur neu geholt werden müssen
 
 /* ---------- Bekannte Fahrer und Teams (Namen wie in der App) ---------- */
 const TEAMS = {
@@ -217,10 +217,36 @@ function f1IdGuess(name) {
   return p.length < 2 ? null : p[0].slice(0, 3) + p.slice(1).join('').slice(0, 3) + '01';
 }
 
+/* ---------- OpenF1: Ergebnis als Ersatz, wenn Jolpica (noch) keins hat ---------- */
+async function loadOpenF1Result(date, numbers) {
+  const list = await getJson(`${OPENF1}/sessions?year=${SEASON}&session_name=Race`, { optional: true });
+  if (!Array.isArray(list) || !date) return null;
+  // Die Startzeit steht in UTC und kann deshalb einen Tag neben dem Renndatum liegen
+  const s = list.find(x => Math.abs(new Date(String(x.date_start).slice(0, 10)) - new Date(date)) <= 86400000);
+  if (!s) return null;
+  const rows = await getJson(`${OPENF1}/session_result?session_key=${s.session_key}`, { optional: true });
+  return parseOpenF1Result(rows, numbers);
+}
+function parseOpenF1Result(rows, numbers) {
+  if (!Array.isArray(rows) || rows.length < 10) return null;
+  const out = {};
+  for (const x of rows) {
+    const name = numbers[x.driver_number];
+    if (!name) continue;
+    const out_ = !!(x.dnf || x.dns || x.dsq);
+    out[name] = { dnf: out_ ? 1 : 0, pos: out_ ? null : num(x.position) };
+  }
+  return Object.keys(out).length >= 10 ? out : null;
+}
+
 /* ---------- Bisherige Daten aus Supabase ---------- */
+async function loadSeason() {
+  const j = await getJson(`${SUPA_URL}/rest/v1/liga_state?key=eq.state&select=season:value->season`);
+  return Number(j && j[0] && j[0].season) || 2026;
+}
 async function loadPrev() {
   const j = await getJson(`${SUPA_URL}/rest/v1/liga_state?key=eq.f1data&select=value`, { optional: true });
-  return Array.isArray(j) && j[0] && j[0].value && j[0].value.season === SEASON ? j[0].value : null;
+  return Array.isArray(j) && j[0] && j[0].value || null;
 }
 async function save(value) {
   const res = await fetch(`${SUPA_URL}/rest/v1/liga_state`, {
@@ -234,19 +260,26 @@ async function save(value) {
 /* ---------- Hauptablauf ---------- */
 async function main() {
   const log = (...a) => console.log(...a);
+  if (!SEASON) SEASON = await loadSeason();
   log(`F1-Daten ${SEASON} holen${DRY ? ' (Testlauf, es wird nichts gespeichert)' : ''}`);
 
-  const prev = await loadPrev();
+  const stored = await loadPrev();
+  const prev = stored && stored.season === SEASON && !stored.pre ? stored : null;
   const prevLast = prev ? prev.lastScored || 0 : 0;
   // Normal: die letzten zwei Runden neu holen (Strafen ändern Punkte nachträglich).
   // Alles neu holen mit --full oder wenn die gespeicherten Daten aus einer älteren Skriptversion stammen.
   const full = FULL || !prev || (prev.v || 1) < DATA_VERSION;
-  const refetchFrom = full ? 1 : Math.max(1, prevLast - 1);
+  // Fehlt bei einem Rennen noch das Ergebnis, wird ab dort neu geholt.
+  const noResult = full ? 0 : Array.from({ length: prevLast }, (_, i) => i + 1).find(r => !prev.drivers.some(d => d.dnf && d.dnf[r - 1] != null)) || 0;
+  const refetchFrom = full ? 1 : Math.max(1, Math.min(prevLast - 1, noResult || prevLast));
   const prevD = {}, prevT = {};
   if (prev) { prev.drivers.forEach(d => { prevD[d.name] = d; }); prev.teams.forEach(t => { prevT[t.name] = t; }); }
 
   const schedule = await loadSchedule();
   log(`Kalender: ${schedule.length} Rennen`);
+  const today = new Date().toISOString().slice(0, 10);
+  // Vor dem ersten Rennen einer neuen Saison liefert der Fantasy-Feed noch die alten Punkte
+  if (!prev && SEASON > 2026 && (!schedule.length || schedule[0].date > today)) return preseason(stored, schedule, log);
 
   const drivers = {}; // name -> {team, code, pts[], pos[], dnf[]}
   const teams = {};   // name -> {pts[]}
@@ -277,6 +310,7 @@ async function main() {
       const info = reuse ? { team: prevD[n].team, code: prevD[n].code, round: prevD[n].pts[r - 1] } : parsed.drivers[n];
       const d = ensureD(n, info.team, info.code);
       d.team = info.team || d.team;
+      d.active = reuse ? d.active : info.active;
       d.pts[r - 1] = info.round == null ? null : info.round;
     }
     // Teams
@@ -302,6 +336,10 @@ async function main() {
   log(`Fantasy-Feed: ${existing} Runden gefunden, davon ${lastFantasy} mit Punkten`);
 
   // Ergebnisse (Zieleinlauf, DNF)
+  const of1 = await loadOpenF1();
+  log(`OpenF1: ${Object.keys(of1).length} Fahrer mit Nummer`);
+  const numbers = {};
+  Object.entries(of1).forEach(([n, o]) => { if (o.num != null) numbers[o.num] = n; });
   let lastResult = 0;
   for (let r = 1; r <= existing; r++) {
     if (prev && r < refetchFrom) {
@@ -315,13 +353,20 @@ async function main() {
     }
     const json = await getJson(`${JOLPICA}/${SEASON}/${r}/results.json`, { optional: true });
     await sleep(300);
-    const res = json && parseResults(json);
+    const race = schedule.find(x => x.r === r);
+    let res = json && parseResults(json);
+    if (!res && race && race.date <= today) {
+      res = await loadOpenF1Result(race.date, numbers);
+      log(`Runde ${r}: kein Ergebnis bei Jolpica, ${res ? 'von OpenF1 übernommen' : 'auch nicht bei OpenF1'}`);
+    }
     for (const d of Object.values(drivers)) {
       const x = res && res[d.name];
       d.pos[r - 1] = x ? x.pos : null;
       d.dnf[r - 1] = x ? x.dnf : null;
     }
-    if (res) lastResult = r;
+    // Ein paar Tage nach dem Rennen zählen die Fantasy-Punkte auch ohne Ergebnis, sonst bliebe die App hängen
+    const settled = race && Date.now() - new Date(race.date) > 3 * 86400000;
+    if (res || settled) lastResult = r;
   }
   log(`Rennergebnisse: ${lastResult} Rennen`);
 
@@ -329,8 +374,6 @@ async function main() {
   const lastScored = Math.min(lastFantasy, lastResult);
 
   // Fotos und Startnummern
-  const of1 = await loadOpenF1();
-  log(`OpenF1: ${Object.keys(of1).length} Fahrer mit Nummer`);
   const f1p = await loadF1Photos();
   log(`formula1.com: ${Object.keys(f1p).length} aktuelle Fahrerfotos`);
 
@@ -342,8 +385,13 @@ async function main() {
   Object.values(drivers).forEach(d => {
     if (!d.team) return;
     const known = KNOWN_DRIVERS.some(k => k[0] === d.name);
-    const current = known || (d.pts[li] != null && d.pts[li] !== 0);
+    const current = known || (d.pts[li] != null && d.pts[li] !== 0) || (SEASON > 2026 && d.active === true);
     if (current) (teamDrivers[d.team] = teamDrivers[d.team] || []).push(d.name);
+  });
+  // Mehr als zwei Fahrer in einem Team (Wechsel): die im Feed aktiven haben Vorrang
+  Object.keys(teamDrivers).forEach(t => {
+    const act = teamDrivers[t].filter(n => drivers[n].active);
+    if (teamDrivers[t].length > 2 && act.length >= 2) teamDrivers[t] = act;
   });
 
   const maxLen = Math.max(existing, 1);
@@ -351,7 +399,7 @@ async function main() {
   const out = {
     v: DATA_VERSION, season: SEASON, updated: new Date().toISOString(), lastScored,
     rounds: (schedule.length ? schedule : Array.from({ length: maxLen }, (_, i) => ({ r: i + 1, name: 'Rennen ' + (i + 1) })))
-      .filter(x => x.r <= Math.max(existing, lastScored)).map(x => ({ r: x.r, name: x.name })),
+      .filter(x => x.r <= Math.max(existing, lastScored)).map(x => ({ r: x.r, name: x.name, date: x.date || null })),
     next: (() => {
       const x = schedule.find(y => y.r === lastScored + 1);
       return x ? { r: x.r, name: x.name, circuit: x.circuit, place: x.place, country: x.country, date: x.date } : null;
@@ -390,5 +438,40 @@ async function main() {
   return out;
 }
 
-module.exports = { main, parseFantasyRound, parseResults, canonDriver, canonTeam, findPlayers };
+/* Neue Saison, noch kein Rennen gefahren: Fahrer und Teams ohne Punkte speichern.
+   Der Fantasy-Feed gehört erst dann zur neuen Saison, wenn Runde 1 noch keine Punkte hat. */
+async function preseason(stored, schedule, log) {
+  const json = await getJson(`${FANTASY}/drivers/1_en.json`, { optional: true });
+  const p = json ? parseFantasyRound(json) : null;
+  const act = p ? Object.entries(p.drivers).filter(([, d]) => d.active) : [];
+  const fresh = act.length >= 20 && Object.keys(p.teams).length >= 10 && Object.values(p.drivers).every(d => !d.round);
+  const old = {};
+  if (stored) stored.drivers.forEach(d => { old[d.name] = d; });
+  const f1p = await loadF1Photos();
+  const mk = (name, team, code) => ({
+    name, team, code: code || (old[name] && old[name].code) || name.split(' ').pop().slice(0, 3).toUpperCase(),
+    num: old[name] ? old[name].num : null, photo: f1p[f1IdGuess(name)] || (old[name] && old[name].photo) || null, pts: [], pos: [], dnf: [],
+  });
+  let drivers, teams;
+  if (fresh) {
+    drivers = act.map(([n, d]) => mk(n, d.team, d.code));
+    teams = Object.keys(p.teams).map(n => ({ name: n, drivers: drivers.filter(d => d.team === n).map(d => d.name) }));
+  } else if (stored) {
+    teams = stored.teams.map(t => ({ name: t.name, drivers: t.drivers }));
+    drivers = teams.flatMap(t => t.drivers.map(n => mk(n, t.name)));
+  } else throw new Error('Noch keine Fahrerliste für ' + SEASON);
+  const x = schedule[0];
+  const out = {
+    v: DATA_VERSION, season: SEASON, pre: true, updated: new Date().toISOString(), lastScored: 0, rounds: [],
+    next: x ? { r: x.r, name: x.name, circuit: x.circuit, place: x.place, country: x.country, date: x.date } : null,
+    teams: teams.map(t => ({ ...t, code: TEAMS[t.name] || t.name.slice(0, 3).toUpperCase(), pts: [] })), drivers,
+  };
+  log(`Vor der Saison ${SEASON}: ${drivers.length} Fahrer ${fresh ? 'aus dem neuen Fantasy-Feed' : 'aus der letzten Saison'}`);
+  if (DRY) { log('Testlauf beendet, nichts gespeichert.'); return out; }
+  await save(out);
+  log('Gespeichert.');
+  return out;
+}
+
+module.exports = { main, parseOpenF1Result, parseFantasyRound, parseResults, canonDriver, canonTeam, findPlayers };
 if (require.main === module) main().catch(e => { console.error('Fehler:', e.message); process.exit(1); });
