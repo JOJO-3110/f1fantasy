@@ -90,7 +90,8 @@ function tidyName(raw) {
 async function getJson(url, { optional = false } = {}) {
   let res;
   try {
-    res = await fetch(url, { headers: { 'user-agent': 'f1-liga-updater/1.0', accept: 'application/json' } });
+    const auth = url.startsWith(SUPA_URL) ? { apikey: SUPA_KEY, Authorization: `Bearer ${SUPA_KEY}` } : {};
+    res = await fetch(url, { headers: { 'user-agent': 'f1-liga-updater/1.0', accept: 'application/json', ...auth } });
   } catch (e) {
     if (optional) return null;
     throw new Error('Netzwerkfehler bei ' + url + ': ' + e.message);
