@@ -53,7 +53,7 @@ Auf der Ranking-Seite auf **Ranking aus Fantasy-Punkten übernehmen** klicken, p
 
 - **Startseite:** Dein Platz, dein Kader, das nächste Rennen mit Countdown und ein großer Balken, wenn du dran bist.
 - **Strecke und Flagge:** Beim nächsten Rennen und im Rückblick liegt die Landesflagge im Hintergrund, davor der Umriss der Strecke. Für Madrid gibt es noch keinen Umriss, dort steht nur die Flagge.
-- **Eigener Helm:** Unter **Menü → Mein Team** wählst du Farben, Muster und Startnummer.
+- **Eigener Helm:** Auf der Startseite unter **Helm ändern** oder unter **Menü → Mein Team und Helm** wählst du Farben, Muster und Startnummer.
 - **Draft-Show:** Jeder Pick wird kurz groß gezeigt. Ausschalten geht pro Gerät unter **Menü → Draft-Show**.
 - **Beim Öffnen:** Wer die Seite öffnet, sieht kurz, wer seit dem letzten Besuch was geklaut und geholt hat. Nochmal ansehen geht auf der Startseite mit **Letzten Draft zeigen**. Der Menüpunkt Draft-Show schaltet auch das aus.
 - **Fernseher-Modus:** Adresse der Seite mit `?tv` am Ende öffnen oder auf der Login-Seite antippen. Solange er läuft, verraten die Handys den Pick nicht.
@@ -69,7 +69,7 @@ Auf der Ranking-Seite auf **Ranking aus Fantasy-Punkten übernehmen** klicken, p
 - **Saison abschließen (Admin):** Unter **Liga → Saison** den Endstand eintragen, dann **Saison 2027 starten**. Die alte Saison kommt ins Archiv, Kader und Punkte werden geleert. Solange noch kein neuer Draft gelaufen ist, geht **Neustart zurücknehmen**. Der Datenabruf stellt sich von selbst auf die neue Saison um.
 - **Einsatz (Admin):** Unter **Liga → Einsatz** trägst du Einsatz, Mitspieler und die Verteilung für Platz 1 bis 3 ein. Sobald der Endstand eingetragen ist, erscheint dort die Liste zum Abhaken, wer bezahlt hat. Die Beträge rechnet die App aus, bezahlt wird außerhalb.
 - **Saisontipps:** Ab dem Neustart tippt jeder unter **Liga → Saison** Meister, Letzten und Fahrer der Saison. Das geht bis zum Tag vor dem ersten Rennen.
-- **Draft:** Wunschliste (Karte öffnen, **Vormerken**), Reaktionen auf Picks und **Menü → Mein Team** für Teamname und Farbe.
+- **Draft:** Wunschliste (Karte öffnen, **Vormerken**), Reaktionen auf Picks und **Menü → Mein Team und Helm** für Teamname und Farbe.
 - **Mitteilungen:** **Menü → Mitteilungen einschalten**. Auf dem iPhone geht das nur in der installierten App. Verschickt wird über die Supabase-Funktion `push` (`supabase/functions/push`, Tabellen in `supabase/migrations`). Die Funktion läuft ohne JWT-Prüfung (`verify_jwt` aus), weil die App keine echten Logins hat.
 
 ## Neu in der Version vom November

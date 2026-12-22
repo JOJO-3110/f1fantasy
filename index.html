@@ -782,7 +782,7 @@ button.tw:hover{background:var(--panel2)}
 .hm-p.champ{color:var(--gold)}
 .hm-n{font:800 66px/.95 var(--disp);text-transform:uppercase}
 .hm-s{margin-top:6px;font:500 21px/1.25 var(--body);color:var(--ink2)}
-.hm-me .hl{margin-left:auto}
+.hm-h{flex:none;margin-left:auto;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font:600 17px/1.2 var(--body)}.hm-h span:last-child{text-decoration:underline;text-underline-offset:3px}
 .mb .hm{display:block}.mb .hm-p{font-size:140px}.mb .hm-n{font-size:48px}.mb .hm-me{gap:14px;margin-bottom:22px}.mb .hm-s{font-size:18px}
 .mb .hb{margin:-24px -14px 22px;padding:14px}.mb .hb b{font-size:34px}
 .mb .hm .race{margin-left:-14px;margin-right:-14px}
@@ -1006,7 +1006,7 @@ button.tw:hover{background:var(--panel2)}
         <button class="btn btn-sm btn-ghost adm" onclick="expBak()">Export</button>
         <button class="btn btn-sm btn-ghost adm" onclick="document.getElementById('impFile').click()">Import</button>
         <button class="btn btn-sm btn-ghost adm" onclick="askReset()">Reset</button>
-        <button class="btn btn-sm btn-ghost ply" onclick="openProfile()">Mein Team</button>
+        <button class="btn btn-sm btn-ghost ply" onclick="openProfile()">Mein Team und Helm</button>
         <button class="btn btn-sm btn-ghost" id="showBtn" onclick="toggleShow()">Draft-Show: An</button>
         <button class="btn btn-sm btn-ghost" onclick="startTv()">Fernseher-Modus</button>
         <button class="btn btn-sm btn-ghost ply" id="pushBtn" onclick="togglePush()">Mitteilungen einschalten</button>
@@ -1938,6 +1938,8 @@ function saveDNF(){rAbgabe();showV('vAbgabe');saveReport();}
 
 /* ===================== DRAFT-ANSICHT ===================== */
 function rDraft(){
+  // Der Admin hat den nächsten Draft schon gestartet, während hier noch der alte offen war
+  if(!S.draft){if(S.appPhase!=='draft')go();return;}
   const d=S.draft,pick=cp(),phase=pick?pick.ph:3;
   $('ph1').className='phase-tab'+(phase===1?' active':phase>1?' done':'');
   $('ph2').className='phase-tab'+(phase===2?' active':phase>2?' done':'');
@@ -2605,7 +2607,7 @@ function rStart(){
       const o=pos?rk[pos-1]:rk[1],df=fmtPts(Math.round(Math.abs(tot[o]-tot[pi])*10)/10);
       sub=`${fmtPts(tot[pi])} Punkte, ${tot[o]===tot[pi]?`gleichauf mit ${PLAYERS[o]}`:pos?`${df} hinter ${PLAYERS[o]}`:`${df} vor ${PLAYERS[o]}`}`;
     }
-    me=`<section class="hs-me"><div class="hm-me">${pos>=0?`<span class="hm-p${isChamp(pi)?' champ':''}">${pos+1}</span>`:''}<div><div class="hm-n">${esc(PLAYERS[pi])}</div>${champTag(pi)}<div class="hm-s">${esc(sub)}</div></div>${helm(pi,document.documentElement.classList.contains('mb')?96:180)}</div></section>`;
+    me=`<section class="hs-me"><div class="hm-me">${pos>=0?`<span class="hm-p${isChamp(pi)?' champ':''}">${pos+1}</span>`:''}<div><div class="hm-n">${esc(PLAYERS[pi])}</div>${champTag(pi)}<div class="hm-s">${esc(sub)}</div></div><button class="hm-h" onclick="openProfile()">${helm(pi,document.documentElement.classList.contains('mb')?96:180)}<span>Helm ändern</span></button></div></section>`;
   }
   const rate=k=>(a,b)=>(ratingOf(k,b)??-1)-(ratingOf(k,a)??-1);
   const cnt=t=>(S.teamRaceCount&&S.teamRaceCount[pi]&&S.teamRaceCount[pi][t])||0;
@@ -2630,7 +2632,7 @@ function heroHtml(){
 
 /* ===================== DRAFT-SHOW ===================== */
 /* Jeder neue Pick wird in drei Bildern gezeigt: Spannung, der Pick, was er bringt. */
-let SHOW={id:null,seen:new Set(),q:[],now:null,step:0,t:null},SHOW_WAIT=[900,2400,3200],SKIP_WAIT=2300;
+let SHOW={id:null,seen:new Set(),q:[],now:null,step:0,t:null},SHOW_WAIT=[1200,3400,4200],SKIP_WAIT=2300;
 const isSkip=n=>{const a=S.draft&&S.draft.picks[n]&&S.draft.picks[n].action;return !!a&&a.type==='skip';};
 const showOff=()=>{try{return localStorage.getItem('f1_show')==='0';}catch{return false;}};
 function toggleShow(){$('adminPop').classList.add('hidden');const off=showOff();try{localStorage.setItem('f1_show',off?'1':'0');}catch{}rShowBtn();toast(off?'Draft-Show ist an':'Draft-Show ist aus');if(!off)closeShow();}
