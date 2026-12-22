@@ -703,7 +703,7 @@ body::before{content:'';position:fixed;inset:0;z-index:-1;background:linear-grad
 .tw-p.champ,.sq-rank.champ{background:#ffcf4d;color:#0b0c0f}
 .tw .hl{padding:0 0 0 12px}
 .tw-n{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:6px 12px;font:700 23px/1.05 var(--body);text-transform:uppercase}
-.tw-n small{font:500 16px/1.15 var(--body);text-transform:none;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tw-n small{font:500 16px/1.15 var(--body);text-transform:none;color:var(--ink2);overflow-wrap:anywhere}
 .mt{color:var(--gold)!important;font-weight:600!important}
 .tw-a{flex:none;width:44px;display:grid;place-items:center;font:700 17px/1 var(--body)}.tw-a.up{color:var(--green)}.tw-a.down{color:var(--c-full)}
 .tw-g{flex:none;width:86px;display:flex;align-items:center;justify-content:flex-end;padding-right:12px;font:500 18px/1 var(--body);color:var(--ink2);font-variant-numeric:tabular-nums}
@@ -782,7 +782,7 @@ button.tw:hover{background:var(--panel2)}
 .hm-p.champ{color:var(--gold)}
 .hm-n{font:800 66px/.95 var(--disp);text-transform:uppercase}
 .hm-s{margin-top:6px;font:500 21px/1.25 var(--body);color:var(--ink2)}
-.hm-h{flex:none;margin-left:auto;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font:600 17px/1.2 var(--body)}.hm-h span:last-child{text-decoration:underline;text-underline-offset:3px}
+.hm-s.hm-t{color:var(--ink);font-weight:700;overflow-wrap:anywhere}.hm-h{flex:none;margin-left:auto;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font:600 17px/1.2 var(--body)}.hm-h span:last-child{text-decoration:underline;text-underline-offset:3px}
 .mb .hm{display:block}.mb .hm-p{font-size:140px}.mb .hm-n{font-size:48px}.mb .hm-me{gap:14px;margin-bottom:22px}.mb .hm-s{font-size:18px}
 .mb .hb{margin:-24px -14px 22px;padding:14px}.mb .hb b{font-size:34px}
 .mb .hm .race{margin-left:-14px;margin-right:-14px}
@@ -913,6 +913,7 @@ button.tw:hover{background:var(--panel2)}
 #profOv .modal{max-height:94vh;overflow:auto}
 .sw{border-radius:0;width:40px;height:40px;border:0;box-shadow:inset 0 0 0 1px rgba(128,140,180,.5)}.sw.on{outline:3px solid var(--ink);outline-offset:2px}
 .sw-row{gap:9px;margin-bottom:16px}
+.hd-c{display:flex;align-items:center;gap:10px;margin:0 0 18px;font:600 18px/1.3 var(--body)}.hd-c i{flex:none;width:26px;height:26px}
 .pat{display:grid;place-items:center;width:64px;height:58px;border:0;background:var(--panel2)}.pat.on{outline:3px solid var(--ink)}
 #profNum{width:110px;font-size:22px;font-weight:700}
 
@@ -1289,12 +1290,11 @@ button.tw:hover{background:var(--panel2)}
     <label class="ilabel" for="profName">Teamname</label>
     <input class="ifield" id="profName" maxlength="24" placeholder="z. B. Boxenstopp Racing" autocomplete="off">
     <div class="hd-p" id="profHelm"></div>
-    <div class="ilabel">Farbe</div>
-    <div class="sw-row" id="profSw"></div>
-    <div class="ilabel">Zweite Farbe</div>
-    <div class="sw-row" id="profSw2"></div>
+    <p class="hd-c" id="profCol"></p>
     <div class="ilabel">Muster</div>
     <div class="sw-row" id="profPat"></div>
+    <div class="ilabel">Farbe vom Muster</div>
+    <div class="sw-row" id="profSw2"></div>
     <label class="ilabel" for="profNum">Startnummer</label>
     <input class="ifield" id="profNum" type="number" inputmode="numeric" min="1" max="99" oninput="profNumIn(this.value)">
     <div class="modal-row">
@@ -2419,10 +2419,9 @@ async function loadLiga(){
   }catch{return false;}
 }
 
-/* ===================== TEAMNAME UND FARBE ===================== */
-const PCOL=['#ef4444','#f97316','#f0b429','#34d399','#14b8a6','#38bdf8','#6366f1','#a855f7','#ec4899','#94a3b8'];
+/* ===================== TEAMNAME UND HELM ===================== */
 function profName(pi){return (PROF[pi]&&PROF[pi].name)||'';}
-function profColor(pi){const c=PROF[pi]&&PROF[pi].color;return PCOL.includes(c)?c:HELM0[pi][0];}
+const profColor=pi=>isChamp(pi)?GOLD:HELM0[pi][0];
 let PSEL=null;
 function openProfile(){
   if(!ME||ME.idx<0)return;
@@ -2431,39 +2430,48 @@ function openProfile(){
   $('profOv').classList.remove('hidden');$('profName').focus();
 }
 function rSwatches(){
-  const sw=(l,k)=>l.map((c,i)=>`<button class="sw${PSEL[k]===c?' on':''}" style="--c:${c}" aria-label="Farbe ${i+1}" aria-pressed="${PSEL[k]===c}" onclick="PSEL.${k}='${c}';rSwatches()"></button>`).join('');
-  $('profSw').innerHTML=sw(PCOL,'c');$('profSw2').innerHTML=sw([...new Set([PSEL.c2,'#ffffff','#111827','#fde047',...PCOL])],'c2');
-  $('profPat').innerHTML=Object.keys(PATS).map(k=>`<button class="pat${PSEL.p===k?' on':''}" aria-label="Muster ${k}" aria-pressed="${PSEL.p===k}" onclick="PSEL.p='${k}';rSwatches()">${helmSvg(Object.assign({},PSEL,{p:k}),33)}</button>`).join('');
+  const pi=ME.idx,ch=isChamp(pi);
+  $('profCol').innerHTML=`<i style="background:${PSEL.c}"></i><span>${ch?`Als Meister ${champNow().y} fährst du den goldenen Helm.`:`Deine Farbe ist ${HELM0[pi][4]}. Daran erkennen dich alle.`}</span>`;
+  $('profPat').innerHTML=Object.keys(PATS).map(k=>`<button class="pat${PSEL.p===k?' on':''}" aria-label="Muster ${k}" aria-pressed="${PSEL.p===k}" onclick="PSEL.p='${k}';rSwatches()">${helmSvg(Object.assign({},PSEL,{p:k}),48)}</button>`).join('');
+  $('profSw2').innerHTML=Object.keys(PTONE).map(k=>`<button class="sw${PSEL.k===k?' on':''}" style="--c:${PTONE[k](PSEL.c)}" aria-label="Muster in ${k}" aria-pressed="${PSEL.k===k}" onclick="PSEL.k='${k}';PSEL.c2=PTONE.${k}(PSEL.c);rSwatches()"></button>`).join('');
   $('profHelm').innerHTML=helmSvg(PSEL,190);
 }
 function profNumIn(v){const n=Number(v);if(Number.isInteger(n)&&n>=1&&n<=99){PSEL.n=n;$('profHelm').innerHTML=helmSvg(PSEL,190);}}
 function closeProfile(){$('profOv').classList.add('hidden');}
 async function saveProfile(){
   const n=Number($('profNum').value);if(!Number.isInteger(n)||n<1||n>99){toast('Startnummer von 1 bis 99 eingeben',1);return;}
-  const v={name:$('profName').value.trim().slice(0,24),color:PSEL.c,c2:PSEL.c2,pat:PSEL.p,num:n};
+  const v={name:$('profName').value.trim().slice(0,24),ton:PSEL.k,pat:PSEL.p,num:n};
   try{await dbW('profile_'+ME.idx,v);PROF[ME.idx]=v;closeProfile();rerender();toast('Gespeichert!');}catch{toast('Speichern fehlgeschlagen!',1);}
 }
 
 /* ===================== HELME UND FARBEN DER SPIELER ===================== */
-/* Vorgabe je Spieler, bis er seinen Helm unter "Mein Team" selbst gestaltet */
-const HELM0=[['#f0b429','#111827','streifen',7],['#ec4899','#fde047','karo',5],['#38bdf8','#ffffff','halb',11],['#34d399','#064e3b','karo',21],['#14b8a6','#0f172a','halb',99],['#f97316','#ffffff','ring',8],['#a855f7','#f5d0fe','blitz',33],['#ef4444','#ffffff','blitz',31]];
-const PCOL2=['#ffffff','#111827','#fde047','#f5d0fe','#064e3b','#0f172a',...PCOL];
+/* Jeder Spieler hat eine feste Farbe, der Meister Gold. Muster, Ton des Musters und Startnummer sind nur die Vorgabe. */
+const GOLD='#ffcf4d';
+const HELM0=[['#3d6bff','weiss','stern',7,'Blau'],['#f0479f','weiss','karo',5,'Pink'],['#4cc9ff','weiss','halb',11,'Hellblau'],['#2fc46b','dunkel','karo',21,'Grün'],['#9aa3b2','schwarz','halb',99,'Silber'],['#ff7a1a','weiss','ring',8,'Orange'],['#9a4dff','hell','blitz',33,'Lila'],['#e8202e','weiss','blitz',31,'Rot']];
+const mixHex=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');
+/* Das Muster gibt es nur in Tönen, die zur eigenen Farbe passen, damit man jeden sofort erkennt */
+const PTONE={weiss:()=>'#ffffff',schwarz:()=>'#111827',dunkel:c=>mixHex(c,'#000000',.55),hell:c=>mixHex(c,'#ffffff',.6)};
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const PATS={streifen:c=>`<path d="M-4 50C20 24 60 14 130 26V-6H-4z" fill="${c}"/><path d="M4 88C16 60 40 50 74 46V36C40 38 14 50 2 74z" fill="${c}"/><path d="M8 118C40 84 90 84 138 74v44z" fill="${c}"/>`,
 halb:c=>`<path d="M-4 66C24 60 40 50 62 40L140 34V-6H-4z" fill="${c}"/>`,
 karo:c=>Array.from({length:110},(_,i)=>{const x=i%11,y=Math.floor(i/11);return (x+y)%2?`<rect x="${x*13-2}" y="${y*12-1}" width="13" height="12" fill="${c}"/>`:''}).join(''),
 blitz:c=>`<path d="M2 84L38 44 24 46 62 2h26L58 34l14-2-40 40 14-1L16 106z" fill="${c}"/><path d="M72 112l14-22h50v22z" fill="${c}"/>`,
-ring:c=>`<path d="M48-4C36 30 34 70 42 114h16C50 74 50 34 64-4zM74-4c-8 14-11 26-12 40h7c1-14 5-26 13-40z" fill="${c}"/>`,einfach:()=>''};
+ring:c=>`<path d="M48-4C36 30 34 70 42 114h16C50 74 50 34 64-4zM74-4c-8 14-11 26-12 40h7c1-14 5-26 13-40z" fill="${c}"/>`,zacken:c=>`<path d="M-4 40l22 16 14-22 20 18 16-26 20 14 18-24 34 8V-6H-4z" fill="${c}"/><path d="M-4 118V92l24 10 20-14 22 14 24-12 26 12 28-10v26z" fill="${c}"/>`,
+welle:c=>`<path d="M-4 34C22 10 48 44 78 22s50-6 66-8v14c-20 0-38-8-62 10S26 32-4 54zM-4 70c22-20 42 8 66-4v14c-24 12-44-12-66 8zM-4 104c26-16 60 8 90-8s40-6 56-10v14c-20 4-30 0-54 12s-62-4-92 10z" fill="${c}"/>`,
+punkte:c=>Array.from({length:42},(_,i)=>{const y=Math.floor(i/7);return `<circle cx="${i%7*22+(y%2?11:0)}" cy="${y*20+6}" r="6" fill="${c}"/>`;}).join(''),
+stern:c=>`<path d="M44 6l9 20 22 2-17 15 5 22-19-11-19 11 5-22-17-15 22-2z" fill="${c}"/><path d="M-4 118V96c40 8 90 4 146-20v42z" fill="${c}"/>`,
+einfach:()=>''};
 /* Werte aus der Datenbank werden geprüft, bevor sie ins Bild kommen */
 function helmOf(pi){
-  const d=HELM0[pi]||HELM0[0],p=PROF[pi]||{},n=Number(p.num);
-  return {c:PCOL.includes(p.color)?p.color:d[0],c2:PCOL2.includes(p.c2)?p.c2:d[1],p:Object.prototype.hasOwnProperty.call(PATS,p.pat)?p.pat:d[2],n:Number.isInteger(n)&&n>=1&&n<=99?n:d[3]};
+  const d=HELM0[pi]||HELM0[0],p=PROF[pi]||{},n=Number(p.num),c=profColor(pi),k=own(PTONE,p.ton)?p.ton:isChamp(pi)?'schwarz':d[1];
+  return {c,k,c2:PTONE[k](c),gold:isChamp(pi),p:own(PATS,p.pat)?p.pat:d[2],n:Number.isInteger(n)&&n>=1&&n<=99?n:d[3]};
 }
 let HELM_ID=0;
 const HELM_P='M12 58C10 26 36 5 70 5c27 0 47 14 54 37 2 6 3 11 3 16l6 23c2 7-1 13-7 16l-25 12c-5 2-9 3-14 1l-10-4H37c-7 0-12-3-14-9-2-5-3-7-5-12-4-9-6-17-6-27z',HELM_S='M17 48L5 45C7 31 15 18 29 10l12-3-5 10C26 25 19 35 17 48z';
 /* Vollvisierhelm wie in der Formel 1: Spoiler hinten, schmales Visier, Lüftung am Kinn. Bild 138 x 114. */
 function helmSvg(h,w,noNum){
   const u='hc'+(++HELM_ID),big=w>=34;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 138 114" width="${w}" height="${Math.round(w*114/138)}" aria-hidden="true"><defs><clipPath id="${u}"><path d="${HELM_P}"/></clipPath><linearGradient id="${u}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></linearGradient><linearGradient id="${u}v" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4b5568"/><stop offset=".45" stop-color="#141821"/><stop offset="1" stop-color="#05070b"/></linearGradient></defs><path class="hs" d="${HELM_S}" fill="#0b0d12" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path class="hs" d="${HELM_P}" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><g clip-path="url(#${u})"><rect width="138" height="114" fill="${h.c}"/>${PATS[h.p](h.c2)}<rect width="138" height="114" fill="url(#${u}g)"/><path d="M14 98h64l12 6-4 14H10z" fill="#0b0d12"/></g><path d="M60 38c20-6 44-6 66-1l3 9c-22-4-46-4-66 1-3 0-5-6-3-9z" fill="#f4f6fb"/><path d="M62 45c20-5 44-5 66 0 2 5 3 10 3 15-20 6-40 9-58 8-9 0-14-5-15-12-1-6 0-10 4-11z" fill="#0b0d12"/><path d="M66 49c18-4 40-4 58 0 1 3 2 6 2 8-19 5-37 7-52 7-7 0-11-3-12-8-1-4 1-7 4-7z" fill="url(#${u}v)"/><path d="M70 52.500c16-3 34-3 50 0" stroke="#fff" stroke-opacity=".5" stroke-width="2.500" stroke-linecap="round" fill="none"/>${big?`<circle cx="62" cy="56" r="5" fill="#c9ced8" stroke="#0b0d12" stroke-width="1.500"/><path d="M101 82l25-8 2 7-25 9zM103 94l22-9 1 4-21 9zM80 13l18 4-2 5-17-4z" fill="#0b0d12"/><path d="M66 74c20 1 42-2 64-9" stroke="#0b0d12" stroke-opacity=".45" stroke-width="1.500" fill="none"/>`:''}${w<56||(noNum&&noNum!=='kreis')?'':`<circle cx="36" cy="67" r="14.500" fill="#fff"/>${noNum?'':`<text x="36" y="74.500" text-anchor="middle" font-family="Saira Extra Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="22" fill="#0b0c0f">${h.n}</text>`}`}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 138 114" width="${w}" height="${Math.round(w*114/138)}" aria-hidden="true"><defs><clipPath id="${u}"><path d="${HELM_P}"/></clipPath><linearGradient id="${u}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></linearGradient><linearGradient id="${u}v" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4b5568"/><stop offset=".45" stop-color="#141821"/><stop offset="1" stop-color="#05070b"/></linearGradient>${h.gold?`<linearGradient id="${u}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c98a06"/><stop offset=".28" stop-color="#ffd75a"/><stop offset=".42" stop-color="#fff6cf"/><stop offset=".56" stop-color="#f6bd1e"/><stop offset="1" stop-color="#9c6500"/></linearGradient>`:''}</defs><path class="hs" d="${HELM_S}" fill="#0b0d12" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path class="hs" d="${HELM_P}" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><g clip-path="url(#${u})"><rect width="138" height="114" fill="${h.gold?`url(#${u}m)`:h.c}"/>${PATS[h.p](h.c2)}<rect width="138" height="114" fill="url(#${u}g)"/><path d="M14 98h64l12 6-4 14H10z" fill="#0b0d12"/></g><path d="M60 38c20-6 44-6 66-1l3 9c-22-4-46-4-66 1-3 0-5-6-3-9z" fill="#f4f6fb"/><path d="M62 45c20-5 44-5 66 0 2 5 3 10 3 15-20 6-40 9-58 8-9 0-14-5-15-12-1-6 0-10 4-11z" fill="#0b0d12"/><path d="M66 49c18-4 40-4 58 0 1 3 2 6 2 8-19 5-37 7-52 7-7 0-11-3-12-8-1-4 1-7 4-7z" fill="url(#${u}v)"/><path d="M70 52.500c16-3 34-3 50 0" stroke="#fff" stroke-opacity=".5" stroke-width="2.500" stroke-linecap="round" fill="none"/>${big?`<circle cx="62" cy="56" r="5" fill="#c9ced8" stroke="#0b0d12" stroke-width="1.500"/><path d="M101 82l25-8 2 7-25 9zM103 94l22-9 1 4-21 9zM80 13l18 4-2 5-17-4z" fill="#0b0d12"/><path d="M66 74c20 1 42-2 64-9" stroke="#0b0d12" stroke-opacity=".45" stroke-width="1.500" fill="none"/>`:''}${w<56||(noNum&&noNum!=='kreis')?'':`<circle cx="36" cy="67" r="14.500" fill="#fff"/>${noNum?'':`<text x="36" y="74.500" text-anchor="middle" font-family="Saira Extra Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="22" fill="#0b0c0f">${h.n}</text>`}`}</svg>`;
 }
 function helm(pi,w){return `<span class="hl">${helmSvg(helmOf(pi),w)}</span>`;}
 /* Dunklere Fassung einer Farbe, auf der weiße Schrift gut lesbar ist */
@@ -2607,7 +2615,7 @@ function rStart(){
       const o=pos?rk[pos-1]:rk[1],df=fmtPts(Math.round(Math.abs(tot[o]-tot[pi])*10)/10);
       sub=`${fmtPts(tot[pi])} Punkte, ${tot[o]===tot[pi]?`gleichauf mit ${PLAYERS[o]}`:pos?`${df} hinter ${PLAYERS[o]}`:`${df} vor ${PLAYERS[o]}`}`;
     }
-    me=`<section class="hs-me"><div class="hm-me">${pos>=0?`<span class="hm-p${isChamp(pi)?' champ':''}">${pos+1}</span>`:''}<div><div class="hm-n">${esc(PLAYERS[pi])}</div>${champTag(pi)}<div class="hm-s">${esc(sub)}</div></div><button class="hm-h" onclick="openProfile()">${helm(pi,document.documentElement.classList.contains('mb')?96:180)}<span>Helm ändern</span></button></div></section>`;
+    me=`<section class="hs-me"><div class="hm-me">${pos>=0?`<span class="hm-p${isChamp(pi)?' champ':''}">${pos+1}</span>`:''}<div><div class="hm-n">${esc(PLAYERS[pi])}</div>${champTag(pi)}${profName(pi)?`<div class="hm-s hm-t">${esc(profName(pi))}</div>`:''}<div class="hm-s">${esc(sub)}</div></div><button class="hm-h" onclick="openProfile()">${helm(pi,document.documentElement.classList.contains('mb')?96:180)}<span>Helm und Teamname</span></button></div></section>`;
   }
   const rate=k=>(a,b)=>(ratingOf(k,b)??-1)-(ratingOf(k,a)??-1);
   const cnt=t=>(S.teamRaceCount&&S.teamRaceCount[pi]&&S.teamRaceCount[pi][t])||0;
