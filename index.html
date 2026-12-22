@@ -1651,7 +1651,7 @@ async function enterApp(){
   $('appBody').classList.remove('hidden');$('topbar').classList.remove('hidden');
   const ub=$('userBadge');ub.textContent=ME.name;ub.className='user-badge'+(ME.isAdmin?' admin':'');
   document.documentElement.classList.toggle('is-admin',!!ME.isAdmin);$('adminPop').classList.add('hidden');$('tabbar').classList.remove('hidden');
-  await pull();await loadF1();await Promise.all([loadLiga(),loadWish()]);showSync();startPoll();rStart();showV('vHome');rShowBtn();initPush();newsAuto();
+  await pull();await loadF1();await Promise.all([loadLiga(),loadWish()]);if(!ME)return;const intro=await introAuto();if(!ME)return;showSync();startPoll();rStart();showV('vHome');rShowBtn();initPush();if(!intro)newsAuto();
 }
 function go(){
   if(ME.isAdmin){
@@ -3348,6 +3348,7 @@ async function restoreSeason(){
   try{
     const v=await dbR('state_'+y);if(!v)throw 0;
     await dbW('state',v);await dbD('season_'+y);
+    for(const x of await dbL(`intro_${y+1}_`))await dbD(x.key); // beim nächsten Start läuft die Animation wieder für alle
     if(y<FIRST_YEAR){goOld();return;}
     S=v;SEASONS=SEASONS.filter(s=>s.year!==y);BADGE.key=null;POT=POT_OLD;POT_OLD=null;await loadLiga();rLiga();showV('vLiga');toast(`Saison ${y} ist wieder offen`);
   }catch{toast('Zurücknehmen fehlgeschlagen!',1);}
@@ -3570,30 +3571,30 @@ function goPage(p){location.replace(p);}
 /* Zurück zum alten Design, solange die Saison 2027 noch nicht gestartet ist (auch nach "Neustart zurücknehmen") */
 function goOld(){if(poll)clearInterval(poll);try{localStorage.setItem('f1_saison','2026');if(ME)sessionStorage.setItem('f1_me',ME.name);}catch{}goPage('saison-2026.html');}
 async function boot(){
-  let last=0,known=false;try{known=localStorage.getItem('f1_theme')!=null;last=Number(localStorage.getItem('f1_saison'))||0;}catch{}
+  let last=0;try{last=Number(localStorage.getItem('f1_saison'))||0;}catch{}
   initTheme();/*PWA*/initPwa();/*/PWA*/
   let y=0;try{const v=await Promise.race([dbR('state'),new Promise((_,n)=>setTimeout(n,6000))]);y=v?v.season||2026:2026;}catch{y=last||2026;}
   if(y<FIRST_YEAR){goOld();return;}
+  try{localStorage.setItem('f1_saison',String(y));}catch{}
   document.documentElement.classList.remove('wait');showLogin();
   if(/[?&]tv\b/.test(location.search)){startTv();return;}
   let me=null;try{me=sessionStorage.getItem('f1_me');sessionStorage.removeItem('f1_me');}catch{}
   if(me==='Admin'||PLAYERS.includes(me)){ME={name:me,isAdmin:me==='Admin',idx:PLAYERS.indexOf(me)};$('loginScr').classList.add('hidden');enterApp();}
-  // Geräte, die die App schon kennen, sehen den Saisonwechsel einmal
-  if(last?last<y:known)seasonIntro(y);else introSeen(y);
 }
 
 /* ===================== SAISONWECHSEL ===================== */
-/* Alte Saison, Startampel, neue Saison, amtierender Meister. Läuft auf jedem Gerät einmal, antippen springt weiter. */
+/* Alte Saison, Startampel, neue Saison, amtierender Meister. Jeder Spieler sieht das einmal nach dem Einloggen, egal auf welchem Gerät. Antippen springt weiter. */
 let INTRO={y:0,i:0,t:null,champ:null};
 const INTRO_WAIT=[1300,3300,3000,3000];
-function introSeen(y){try{localStorage.setItem('f1_saison',String(y));}catch{}}
+const introKey=()=>`intro_${YEAR()}_${ME.isAdmin?'admin':ME.idx}`;
+async function introAuto(){if(TV.on||YEAR()<FIRST_YEAR)return false;try{if(await dbR(introKey()))return false;}catch{return false;}if(!ME)return false;seasonIntro(YEAR());return true;}
 async function seasonIntro(y){
-  fixNext();rTrackBg();introSeen(y);INTRO={y,i:0,t:null,champ:null};introStep();
+  fixNext();rTrackBg();if(ME)dbW(introKey(),{at:new Date().toISOString()}).catch(()=>{});INTRO={y,i:0,t:null,champ:null};introStep();
   let rec=SEASONS.find(s=>s.year===y-1);
   try{if(!rec)rec=await dbR('season_'+(y-1));if(!Object.keys(PROF).length)await loadProfiles();}catch{}
   if(INTRO.y===y&&rec&&Array.isArray(rec.ranking)&&PLAYERS[rec.ranking[0]])INTRO.champ={pi:rec.ranking[0],tot:rec.tot};
 }
-function introEnd(){clearTimeout(INTRO.t);INTRO.y=0;const o=$('introOv');o.className='hidden';o.innerHTML='';}
+function introEnd(){clearTimeout(INTRO.t);INTRO.y=0;const o=$('introOv');o.className='hidden';o.innerHTML='';if(ME)newsAuto();}
 function introNext(){clearTimeout(INTRO.t);INTRO.i++;if(INTRO.i>3||(INTRO.i===3&&!INTRO.champ))introEnd();else introStep();}
 function introStep(){
   const {y,i,champ}=INTRO;let h='';
