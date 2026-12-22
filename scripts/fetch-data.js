@@ -16,6 +16,7 @@
    - formula1.com:       aktuelle Fahrerfotos der Saison (Fahrerseite)
 */
 
+const KALENDER = require('../kalender.js');
 let SEASON = Number(process.env.SEASON || 0); // sonst die Saison aus dem Spielstand der App, siehe loadSeason()
 const SUPA_URL = process.env.SUPABASE_URL || 'https://tbvqxbyadzolltlgsoxv.supabase.co';
 const SUPA_KEY = process.env.SUPABASE_KEY || 'sb_publishable_pCsMLm-fostNAK1ZOvcAFA_57alHKxi';
@@ -162,7 +163,7 @@ async function loadSchedule() {
   const j = await getJson(`${JOLPICA}/${SEASON}.json?limit=100`, { optional: true });
   const races = j && j.MRData && j.MRData.RaceTable && j.MRData.RaceTable.Races || [];
   return races.map(r => ({
-    r: Number(r.round), name: r.raceName, date: r.date,
+    r: Number(r.round), name: r.raceName, date: r.date, time: r.time || null,
     circuit: r.Circuit && r.Circuit.circuitName || null,
     place: r.Circuit && r.Circuit.Location && r.Circuit.Location.locality || null,
     country: r.Circuit && r.Circuit.Location && r.Circuit.Location.country || null,
@@ -276,7 +277,8 @@ async function main() {
   const prevD = {}, prevT = {};
   if (prev) { prev.drivers.forEach(d => { prevD[d.name] = d; }); prev.teams.forEach(t => { prevT[t.name] = t; }); }
 
-  const schedule = await loadSchedule();
+  let schedule = await loadSchedule();
+  if (!schedule.length && KALENDER[SEASON]) { schedule = KALENDER[SEASON]; log('Kalender aus kalender.js, Jolpica kennt die Saison noch nicht'); }
   log(`Kalender: ${schedule.length} Rennen`);
   const today = new Date().toISOString().slice(0, 10);
   // Vor dem ersten Rennen einer neuen Saison liefert der Fantasy-Feed noch die alten Punkte
@@ -400,10 +402,10 @@ async function main() {
   const out = {
     v: DATA_VERSION, season: SEASON, updated: new Date().toISOString(), lastScored,
     rounds: (schedule.length ? schedule : Array.from({ length: maxLen }, (_, i) => ({ r: i + 1, name: 'Rennen ' + (i + 1) })))
-      .filter(x => x.r <= Math.max(existing, lastScored)).map(x => ({ r: x.r, name: x.name, date: x.date || null })),
+      .filter(x => x.r <= Math.max(existing, lastScored)).map(x => ({ r: x.r, name: x.name, date: x.date || null, circuit: x.circuit || null, country: x.country || null })),
     next: (() => {
       const x = schedule.find(y => y.r === lastScored + 1);
-      return x ? { r: x.r, name: x.name, circuit: x.circuit, place: x.place, country: x.country, date: x.date } : null;
+      return x ? { r: x.r, name: x.name, circuit: x.circuit, place: x.place, country: x.country, date: x.date, time: x.time } : null;
     })(),
     teams: Object.values(teams).map(t => ({ name: t.name, code: TEAMS[t.name] || t.name.slice(0, 3).toUpperCase(), drivers: teamDrivers[t.name] || [], pts: fill(t.pts) })),
     drivers: Object.values(drivers).map(d => {
@@ -464,7 +466,7 @@ async function preseason(stored, schedule, log) {
   const x = schedule[0];
   const out = {
     v: DATA_VERSION, season: SEASON, pre: true, updated: new Date().toISOString(), lastScored: 0, rounds: [],
-    next: x ? { r: x.r, name: x.name, circuit: x.circuit, place: x.place, country: x.country, date: x.date } : null,
+    next: x ? { r: x.r, name: x.name, circuit: x.circuit, place: x.place, country: x.country, date: x.date, time: x.time } : null,
     teams: teams.map(t => ({ ...t, code: TEAMS[t.name] || t.name.slice(0, 3).toUpperCase(), pts: [] })), drivers,
   };
   log(`Vor der Saison ${SEASON}: ${drivers.length} Fahrer ${fresh ? 'aus dem neuen Fantasy-Feed' : 'aus der letzten Saison'}`);
