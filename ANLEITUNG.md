@@ -55,6 +55,7 @@ Auf der Ranking-Seite auf **Ranking aus Fantasy-Punkten übernehmen** klicken, p
 - **Strecke und Flagge:** Beim nächsten Rennen und im Rückblick liegt die Landesflagge im Hintergrund, davor der Umriss der Strecke. Für Madrid gibt es noch keinen Umriss, dort steht nur die Flagge.
 - **Eigener Helm:** Unter **Menü → Mein Team** wählst du Farben, Muster und Startnummer.
 - **Draft-Show:** Jeder Pick wird kurz groß gezeigt. Ausschalten geht pro Gerät unter **Menü → Draft-Show**.
+- **Beim Öffnen:** Wer die Seite öffnet, sieht kurz, wer seit dem letzten Besuch was geklaut und geholt hat. Nochmal ansehen geht auf der Startseite mit **Letzten Draft zeigen**. Der Menüpunkt Draft-Show schaltet auch das aus.
 - **Fernseher-Modus:** Adresse der Seite mit `?tv` am Ende öffnen oder auf der Login-Seite antippen. Solange er läuft, verraten die Handys den Pick nicht.
 - **Fahrer-Profil:** Fahrer oder Team antippen: Punkte pro Rennen und wer ihn wann hatte (bekannt seit dem Draft vom 4.12.2026).
 - **Rennbericht:** Entsteht, sobald der Admin Ranking und DNFs bestätigt. Er steht im **Rückblick** und lässt sich als Bild teilen.

@@ -858,6 +858,31 @@ button.tw:hover{background:var(--panel2)}
   .sh-l{bottom:10%}.sh-l .slab-a{font-size:22px;padding:9px 34px 9px 20px}.sh-l .slab-b{padding:14px 44px 8px 20px;font-size:var(--fs,76px)}.sh-l .slab-c{font-size:20px;padding:12px 40px 13px 20px}
   .sh-sq{justify-content:flex-start}
 }
+/* Überspringen: der Helm rast einmal quer durchs Bild */
+.sk-h{position:absolute;right:7%;top:15%;animation:skh 2.1s linear both}
+.sk-h svg{display:block;width:min(46vw,56vh);height:auto}
+@keyframes skh{0%{transform:translateX(-130vw)}26%{transform:translateX(-14vw)}72%{transform:translateX(0)}100%{transform:translateX(120vw)}}
+.sk-w{position:absolute;inset:0;overflow:hidden}
+.sk-w i{position:absolute;left:0;width:46%;height:8px;background:#fff;opacity:0;animation:skw .62s linear infinite}
+.sk-w i:nth-child(1){top:20%}.sk-w i:nth-child(2){top:31%;height:4px;animation-delay:.14s}.sk-w i:nth-child(3){top:41%;height:12px;animation-delay:.3s}.sk-w i:nth-child(4){top:52%;height:4px;animation-delay:.42s}.sk-w i:nth-child(5){top:63%;animation-delay:.22s}
+@keyframes skw{0%{transform:translateX(-110%);opacity:.34}100%{transform:translateX(230%);opacity:.34}}
+/* Beim Öffnen: wer hat was geklaut und geholt */
+.nw{position:absolute;inset:84px 0 0;overflow:auto;padding:0 24px 24px;display:flex;flex-direction:column;justify-content:safe center;align-items:center}
+.nw>div{width:100%;max-width:1080px}.nw>div.one{max-width:760px}
+.nw h2{font:800 clamp(56px,8vw,96px)/.9 var(--disp);text-transform:uppercase}
+.nw-g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px}.one .nw-g{grid-template-columns:minmax(0,1fr)}
+.nw-r{display:flex;align-items:stretch;min-width:0;min-height:96px;background:#101216;animation:shin .32s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}
+.nw-r.me{background:#e10600}
+.nw-ph{position:relative;flex:none;width:78px;overflow:hidden}.nw-ph svg,.nw-ph img{position:absolute;left:0;bottom:0;width:100%;height:100%;object-fit:cover;object-position:top center}
+.nw-ph b{position:absolute;inset:0;display:grid;place-items:center;font:800 30px/1 var(--disp);color:#fff}
+.nw-t{flex:1;min-width:0;padding:10px 12px 10px 14px;display:flex;flex-direction:column;justify-content:center;font:600 18px/1.2 var(--body);overflow-wrap:anywhere}
+.nw-t strong{font:800 32px/1 var(--disp);text-transform:uppercase}.nw-t small{margin-top:3px;font-size:16px;color:#dfe2e8}.nw-r.me small{color:#fff}
+.nw-h{position:relative;flex:none;width:82px;overflow:hidden}.nw-h>*{position:absolute;left:8px;top:50%;margin-top:-27px}
+.nw-h .v{animation:nwv .4s ease-in both;animation-delay:calc(var(--d) + .55s)}.nw-h .k{animation:nwk .4s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d) + .8s)}
+@keyframes nwv{to{transform:translateX(100px)}}@keyframes nwk{from{transform:translateX(-100px)}to{transform:none}}
+.nw .sh-bar{margin-top:20px;max-width:none;height:8px}.nw p{margin-top:14px;font:600 18px/1.3 var(--body);color:#dfe2e8}
+@media(max-width:760px){.nw{padding:0 14px 20px;justify-content:flex-start}.nw-g{grid-template-columns:minmax(0,1fr);gap:6px}.nw-r{min-height:88px}.nw-ph{width:66px}.nw-h{width:72px}.nw-t strong{font-size:28px}.sk-h{top:16%;right:8%}.sk-h svg{width:74vw}}
+@media(prefers-reduced-motion:reduce){.nw-h .v,.sk-w{display:none}}
 .cer-p{position:absolute;left:4%;top:9%;font:800 min(38vh,56vw)/.86 var(--disp);letter-spacing:-.04em}
 .cer-h{position:absolute;right:7%;top:17%}
 .cer-st{display:flex;gap:6px;margin:18px 0 0 24px}.cer-st div{min-width:112px;padding:11px 16px;background:rgba(11,12,15,.86);font:600 18px/1.1 var(--body)}.cer-st b{display:block;font:800 44px/1 var(--disp)}
@@ -870,6 +895,7 @@ button.tw:hover{background:var(--panel2)}
 .tv-m .sh-t{font-size:2vw;left:2.4vw;top:2vw}.tv-m .sh-t .btn{display:none}
 .tv-m .slab-a{font-size:2.3vw;padding:.8vw 3.4vw .8vw 2.4vw}.tv-m .slab-b{font-size:9.6vw;padding:1.2vw 6vw .7vw 2.4vw}.tv-m .slab-c{font-size:2vw;padding:1vw 4vw 1.1vw 2.4vw}
 .tv-m .sh-big{left:2.4vw}.tv-m .sh-big p{font-size:2.4vw}.tv-m .sh-big h2{font-size:13vw}
+.tv-m .sk-h svg{width:34vw}
 .tv-m .sh-no{font-size:56vw;right:0}
 .tv-m .sh-ph{right:1vw;width:36vw}
 .tv-m .sh-sq{inset:7vw 0 0}.tv-m .sh-sq>div{max-width:48vw}.tv-m .sh-sq h2{font-size:5.4vw}.tv-m .tw{min-height:4.1vw}.tv-m .tw-n{font-size:2vw}.tv-m .tw-n small{font-size:1.4vw}.tv-m .tw-p{font-size:2vw;width:4.6vw}.tv-m .tw-p.code{font-size:1.5vw}.tv-m .tw-v{font-size:2vw;min-width:7vw}
@@ -1595,7 +1621,7 @@ async function enterApp(){
   $('appBody').classList.remove('hidden');$('topbar').classList.remove('hidden');
   const ub=$('userBadge');ub.textContent=ME.name;ub.className='user-badge'+(ME.isAdmin?' admin':'');
   document.documentElement.classList.toggle('is-admin',!!ME.isAdmin);$('adminPop').classList.add('hidden');$('tabbar').classList.remove('hidden');
-  await pull();await loadF1();await Promise.all([loadLiga(),loadWish()]);showSync();startPoll();rStart();showV('vHome');rShowBtn();initPush();
+  await pull();await loadF1();await Promise.all([loadLiga(),loadWish()]);showSync();startPoll();rStart();showV('vHome');rShowBtn();initPush();newsAuto();
 }
 function go(){
   if(ME.isAdmin){
@@ -2566,7 +2592,7 @@ function homeNews(){
   if(e)e.picks.map((p,n)=>[p,n]).filter(([p])=>p.a&&p.a.type!=='skip').slice(-4).reverse().forEach(([p,n])=>{
     const a=p.a,k=a.type==='swap'?'d':a.t,g=a.type==='swap'?a.gv:a.pv,rx=REACT[e.id]||{},c={};
     Object.values(rx).forEach(v=>{if(v&&EMO.includes(v[n]))c[v[n]]=(c[v[n]]||0)+1;});
-    out.push([`${PLAYERS[p.pi]} holt ${k==='d'?lastName(g):g}`,Object.entries(c).map(([z,q])=>z+' '+q).join('  '),"LG.dyear=null;LG.draft=null;goLiga('drafts')"]);
+    out.push([a.type==='swap'?`${PLAYERS[p.pi]} klaut ${lastName(g)} von ${PLAYERS[a.ti]}`:`${PLAYERS[p.pi]} holt ${k==='d'?lastName(g):g}`,Object.entries(c).map(([z,q])=>z+' '+q).join('  '),"LG.dyear=null;LG.draft=null;goLiga('drafts')"]);
   });
   return out.slice(0,5);
 }
@@ -2589,7 +2615,7 @@ function rStart(){
     const pos=has?rk.indexOf(pi):-1,from=has?Math.max(0,Math.min(pos-2,PLAYERS.length-4)):0,part=has?rk.slice(from,from+4):rk;
     near=`<section class="hs-nr"><h2 class="h2">${has?'Rund um dich':'Tabelle'}</h2><div class="tower">${part.map((p,i)=>twP(p,{rank:from+i+1,sub:'',hw:36,val:!tot?null:!has||p===pi?fmtPts(tot[p]):signed(Math.round((tot[p]-tot[pi])*10)/10)})).join('')}</div></section>`;
   }else near=`<section class="hs-nr"><h2 class="h2">Die Fahrer der Liga</h2><div class="tower">${PLAYERS.map((_,p)=>twP(p,{hw:36})).join('')}</div></section>`;
-  const nw=homeNews(),news=nw.length?`<section class="hs-nw"><h2 class="h2">Neu in der Liga</h2><div class="news">${nw.map(x=>`<button onclick="${x[2]}"><span>${esc(x[0])}</span><b>${esc(x[1])}</b></button>`).join('')}</div></section>`:'';
+  const nw=homeNews(),news=nw.length?`<section class="hs-nw"><div class="sec-head" style="margin-bottom:12px"><h2 class="h2">Neu in der Liga</h2>${newsLast()?'<button class="btn btn-sm" onclick="newsAgain()">Letzten Draft zeigen</button>':''}</div><div class="news">${nw.map(x=>`<button onclick="${x[2]}"><span>${esc(x[0])}</span><b>${esc(x[1])}</b></button>`).join('')}</div></section>`:'';
   const race=raceHtml(true),rc=race?`<section class="hs-rc">${race}</section>`:'';
   $('homeBody').innerHTML=homeBanner()+pushHintHtml()+`<div class="hm"><div>${me}${squad||near}</div><div>${rc}${has?near:''}${news}</div></div>`;
   const l=draftsOf(YEAR()),e=l[l.length-1];
@@ -2604,7 +2630,8 @@ function heroHtml(){
 
 /* ===================== DRAFT-SHOW ===================== */
 /* Jeder neue Pick wird in drei Bildern gezeigt: Spannung, der Pick, was er bringt. */
-let SHOW={id:null,seen:new Set(),q:[],now:null,step:0,t:null},SHOW_WAIT=[900,2400,3200];
+let SHOW={id:null,seen:new Set(),q:[],now:null,step:0,t:null},SHOW_WAIT=[900,2400,3200],SKIP_WAIT=2300;
+const isSkip=n=>{const a=S.draft&&S.draft.picks[n]&&S.draft.picks[n].action;return !!a&&a.type==='skip';};
 const showOff=()=>{try{return localStorage.getItem('f1_show')==='0';}catch{return false;}};
 function toggleShow(){$('adminPop').classList.add('hidden');const off=showOff();try{localStorage.setItem('f1_show',off?'1':'0');}catch{}rShowBtn();toast(off?'Draft-Show ist an':'Draft-Show ist aus');if(!off)closeShow();}
 function rShowBtn(){const b=$('showBtn');if(b)b.textContent='Draft-Show: '+(showOff()?'Aus':'An');}
@@ -2617,9 +2644,10 @@ function showSync(){
   SHOW.q=SHOW.q.filter(n=>done.includes(n));
   const fresh=done.filter(n=>!SHOW.seen.has(n));fresh.forEach(n=>SHOW.seen.add(n));
   if(!TV.on&&(showOff()||!['vHome','vDraft','vEnd'].includes(curView())))return;
-  SHOW.q.push(...fresh.filter(n=>d.picks[n].action&&d.picks[n].action.type!=='skip'));
-  // Wer lange weg war, soll nicht alles nachgucken müssen
-  if(SHOW.q.length>3)SHOW.q=SHOW.q.slice(-3);
+  SHOW.q.push(...fresh.filter(n=>d.picks[n].action));
+  if(!TV.on)newsMark(id,fresh,done);
+  // Wer lange weg war, bekommt statt der einzelnen Picks die Übersicht
+  if(SHOW.q.length>3){if(!TV.on&&SHOW.now==null){const l=SHOW.q;SHOW.q=[];newsOpen(draftEntry(),l);return;}SHOW.q=SHOW.q.slice(-3);}
   if(SHOW.now==null&&SHOW.q.length)showNext();
 }
 /* Kader direkt nach Pick n (aus den Rückgängig-Schritten), damit auch nachgeholte Picks stimmen */
@@ -2644,14 +2672,17 @@ function closeShow(){SHOW.q=[];endShow();}
 function showTop(){return `<div class="sh-t"><span>Draft ${YEAR()}</span><button class="btn btn-sm" onclick="closeShow()">Schließen</button></div>`;}
 function showStep(){
   const n=SHOW.now;if(n==null||!S.draft||!S.draft.picks[n]||!S.draft.picks[n].action){endShow();return;}
-  const x=showInfo(n),who=esc(PLAYERS[x.p.pi]),box=TV.on?$('tvMain'):$('showOv'),next=S.draft.picks[n+1];
+  const skip=isSkip(n),x=skip?{p:S.draft.picks[n]}:showInfo(n),who=esc(PLAYERS[x.p.pi]),box=TV.on?$('tvMain'):$('showOv'),next=S.draft.picks[n+1];
   let h='',cls='shw',st='';
-  if(SHOW.step===0){
+  if(skip){
+    const hm=helmOf(x.p.pi);cls+=' col';st=`--c:${deep(hm.c)}`;
+    h=`<div class="sk-w" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="sk-h" aria-hidden="true">${helmSvg(hm,600)}</div><div class="sh-l"><span class="slab-a in">${who}</span><div class="slab-b in2" style="--fs:58px">Überspringt</div><span class="slab-c in3">${next?`Als Nächstes ${esc(PLAYERS[next.pi])}`:'Das war der letzte Pick'}</span></div>`;
+  }else if(SHOW.step===0){
     h=`<div class="sh-big in"><p>Pick ${n+1} von ${S.draft.picks.length}</p><h2>${who}<br>hat gewählt</h2><div class="sh-bar" style="--t:${SHOW_WAIT[0]}ms"><i></i></div></div>`;
   }else if(SHOW.step===1){
     cls+=' col';st=`--c:${deep(teamColor(x.t))}`;
-    const nm=x.short(x.got),r=ratingOf(x.k,x.got),info=[r!=null?`Rating ${r}`:'',x.sw?`im Tausch mit ${PLAYERS[x.ti]}`:'',x.gave===PLACEHOLDER?'auf einen freien Platz':`dafür geht ${x.short(x.gave)}`].filter(Boolean).join(', ');
-    h=`${x.num?`<div class="sh-no" aria-hidden="true">${esc(x.num)}</div>`:''}<div class="sh-ph ph-in">${x.k==='d'?SIL+photoBig(x.got):`<div class="mono" aria-hidden="true">${esc(teamCode(x.t))}</div>`}</div><div class="sh-l"><span class="slab-a in">${who} holt</span><div class="slab-b in2" style="--fs:${nm.length>10?56:nm.length>8?64:76}px">${esc(nm)}</div><span class="slab-c in3">${esc(info)}</span></div>`;
+    const nm=x.short(x.got),r=ratingOf(x.k,x.got),info=[r!=null?`Rating ${r}`:'',x.sw?`von ${PLAYERS[x.ti]}`:'',x.gave===PLACEHOLDER?'auf einen freien Platz':`dafür geht ${x.short(x.gave)}`].filter(Boolean).join(', ');
+    h=`${x.num?`<div class="sh-no" aria-hidden="true">${esc(x.num)}</div>`:''}<div class="sh-ph ph-in">${x.k==='d'?SIL+photoBig(x.got):`<div class="mono" aria-hidden="true">${esc(teamCode(x.t))}</div>`}</div><div class="sh-l"><span class="slab-a in">${who} ${x.sw?'klaut':'holt'}</span><div class="slab-b in2" style="--fs:${nm.length>10?56:nm.length>8?64:76}px">${esc(nm)}</div><span class="slab-c in3">${esc(info)}</span></div>`;
   }else{
     const d=x.a!=null&&x.b!=null?x.a-x.b:0,own=x.p.pi===ME?.idx;
     h=`<div class="sh-sq"><div class="in"><h2>${own?'Dein neuer Kader':`Neu bei ${who}`}</h2><div class="tower">${x.list.map(m=>twD(x.k,m,{plain:true,isNew:m===x.got,sub:m===x.got?'Neu':undefined})).join('')}</div>${x.a!=null?`<div class="sh-av">Rating im Schnitt<span>${x.b!=null?`<span>${de1(x.b)}</span>`:''}<b class="${d>=0?'up':'down'}">${de1(x.a)}</b></span></div>`:''}<div class="rxs" data-rx="${YEAR()}|${esc(SHOW.id)}|${n}">${reactHtml(YEAR(),SHOW.id,n)}</div>${next?`<div class="sh-nx">Als Nächstes<b>${esc(PLAYERS[next.pi])}</b></div>`:'<div class="sh-nx">Das war der letzte Pick</div>'}</div></div>`;
@@ -2659,16 +2690,57 @@ function showStep(){
   box.className=TV.on?'tv-m':'';
   box.innerHTML=`<div class="${cls}" style="${st}"${TV.on?'':' role="dialog" aria-modal="true" aria-label="Draft-Show" onclick="if(!event.target.closest(\'button\'))showSkip()"'}>${showTop()}${h}</div>`;
   clearTimeout(SHOW.t);
-  SHOW.t=setTimeout(showSkip,SHOW_WAIT[SHOW.step]);
+  SHOW.t=setTimeout(showSkip,skip?SKIP_WAIT:SHOW_WAIT[SHOW.step]);
 }
 /* Antippen springt zum nächsten Bild */
-function showSkip(){clearTimeout(SHOW.t);if(SHOW.step<2){SHOW.step++;showStep();}else showNext();}
+function showSkip(){clearTimeout(SHOW.t);if(SHOW.step<2&&!isSkip(SHOW.now)){SHOW.step++;showStep();}else showNext();}
 /* Läuft gerade ein Fernseher? Dann zeigt das Handy nur einen Hinweis, damit niemand den Pick vorher sieht. */
 async function tvActive(){try{const v=await dbR('tv');return !!(v&&v.id===SHOW.id&&Math.abs(Date.now()-v.t)<75000);}catch{return false;}}
 function showPhone(n){
   $('showOv').className='';
-  $('showOv').innerHTML=`<div class="shw" role="dialog" aria-modal="true" aria-label="Schau auf den Fernseher">${showTop()}<div class="sh-big"><p>Pick ${n+1} von ${S.draft.picks.length}</p><h2 style="font-size:clamp(68px,12vw,150px)">Schau auf den Fernseher</h2>${ME&&ME.idx>=0?`<p style="margin-top:26px">Wie findest du den Pick?</p><div class="rxs" style="max-width:460px" data-rx="${YEAR()}|${esc(SHOW.id)}|${n}">${reactHtml(YEAR(),SHOW.id,n)}</div>`:''}<button class="btn" style="margin-top:22px" onclick="showStep()">Hier zeigen</button></div></div>`;
-  clearTimeout(SHOW.t);SHOW.t=setTimeout(showNext,SHOW_WAIT.reduce((a,b)=>a+b,0)+2500);
+  $('showOv').innerHTML=`<div class="shw" role="dialog" aria-modal="true" aria-label="Schau auf den Fernseher">${showTop()}<div class="sh-big"><p>Pick ${n+1} von ${S.draft.picks.length}</p><h2 style="font-size:clamp(68px,12vw,150px)">Schau auf den Fernseher</h2>${ME&&ME.idx>=0&&!isSkip(n)?`<p style="margin-top:26px">Wie findest du den Pick?</p><div class="rxs" style="max-width:460px" data-rx="${YEAR()}|${esc(SHOW.id)}|${n}">${reactHtml(YEAR(),SHOW.id,n)}</div>`:''}<button class="btn" style="margin-top:22px" onclick="showStep()">Hier zeigen</button></div></div>`;
+  clearTimeout(SHOW.t);SHOW.t=setTimeout(showNext,(isSkip(n)?SKIP_WAIT:SHOW_WAIT.reduce((a,b)=>a+b,0))+2500);
+}
+
+/* ===================== NEUIGKEITEN BEIM ÖFFNEN ===================== */
+/* Zeigt kurz, wer was geklaut und geholt hat, seit man zuletzt da war. Was schon gezeigt wurde, merkt sich das Gerät. */
+let NEWS={pages:[],i:0};
+const newsKey=()=>'f1_neu_'+(ME?ME.idx:'');
+function newsSeen(id){try{const v=JSON.parse(localStorage.getItem(newsKey()));return v&&v.id===id&&Array.isArray(v.n)?v.n:[];}catch{return [];}}
+function newsMark(id,add,done){if(!ME)return;try{localStorage.setItem(newsKey(),JSON.stringify({id,n:[...new Set(newsSeen(id).filter(n=>!done||done.includes(n)).concat(add))]}));}catch{}}
+function newsLast(){return draftsOf(YEAR()).filter(e=>e.picks.some(p=>p.a)).pop();}
+function newsAuto(){
+  if(showOff()||TV.on||SHOW.now!=null)return;
+  const e=newsLast();if(!e)return;
+  const seen=newsSeen(e.id),l=e.picks.map((p,n)=>p.a&&!seen.includes(n)?n:-1).filter(n=>n>=0);
+  if(l.length)newsOpen(e,l);
+}
+function newsAgain(){const e=newsLast();if(e)newsOpen(e,e.picks.map((p,n)=>p.a?n:-1).filter(n=>n>=0));}
+/* l: Nummern der Picks. Klau-Aktionen zuerst, die gegen einen selbst ganz oben, freie Picks pro Spieler zusammen. */
+function newsOpen(e,l){
+  const me=ME?ME.idx:-1,nm=pi=>pi===me?'Du':esc(PLAYERS[pi]),dat=pi=>pi===me?'dir':esc(PLAYERS[pi]),und=a=>a.join(' und ');
+  const ph=(k,x)=>{const t=k==='d'?(D2T[x]||(DMAP[x]&&DMAP[x].team)):x;return `<span class="nw-ph" style="background:${teamColor(t)}">${k==='d'?SILS+photoImg(x,''):`<b>${esc(teamCode(x))}</b>`}</span>`;};
+  const sh=(k,x)=>esc(x===PLACEHOLDER?'Freie Wahl':k==='d'?lastName(x):x);
+  const ps=l.map(n=>e.picks[n]).filter(p=>p&&p.a),mine=p=>p.a.ti===me?0:p.pi===me?1:2;
+  const steal=ps.filter(p=>p.a.type==='swap').sort((a,b)=>mine(a)-mine(b)).map(p=>({me:p.a.ti===me&&me>=0,h:`${ph('d',p.a.gv)}<span class="nw-t"><strong>${sh('d',p.a.gv)}</strong><span>${nm(p.pi)} ${p.pi===me?'klaust':'klaut'} von ${dat(p.a.ti)}</span><small>${nm(p.a.ti)} ${p.a.ti===me?'bekommst':'bekommt'} dafür ${sh('d',p.a.dv)}</small></span><span class="nw-h"><span class="v">${helm(p.a.ti,62)}</span><span class="k">${helm(p.pi,62)}</span></span>`}));
+  const by={};ps.filter(p=>p.a.type==='open').forEach(p=>(by[p.pi]=by[p.pi]||[]).push(p.a));
+  const open=Object.keys(by).map(Number).sort((a,b)=>(b===me)-(a===me)).map(pi=>{const a=by[pi],out=a.filter(x=>x.dv!==PLACEHOLDER).map(x=>sh(x.t,x.dv));return {h:`${a.map(x=>ph(x.t,x.pv)).join('')}<span class="nw-t"><strong>${nm(pi)}</strong><span>${pi===me?'holst':'holt'} ${und(a.map(x=>sh(x.t,x.pv)))}</span>${out.length?`<small>dafür ${out.length>1?'gehen':'geht'} ${und(out)}</small>`:''}</span>`};});
+  // Nur wer gar nichts gemacht hat, steht bei Übersprungen
+  const skip=[...new Set(ps.map(p=>p.pi))].filter(pi=>ps.every(p=>p.pi!==pi||p.a.type==='skip')).map(pi=>pi===me?'du':esc(PLAYERS[pi]));
+  const per=innerWidth<=760?Math.max(3,Math.min(6,Math.floor((innerHeight-250)/94))):8,pages=[];
+  [['Geklaut',steal],['Neu geholt',open]].forEach(([t,r])=>{for(let i=0;i<r.length;i+=per)pages.push({t,r:r.slice(i,i+per)});});
+  if(skip.length){if(!pages.length)pages.push({t:'Übersprungen',r:[]});pages[pages.length-1].p=`Übersprungen: ${skip.join(', ')}`;}
+  newsMark(e.id,l);
+  if(!pages.length)return;
+  clearTimeout(SHOW.t);SHOW.now=-1;NEWS={pages,i:0};newsStep();
+}
+/* Danach kommen Picks dran, die in der Zwischenzeit gemacht wurden */
+function newsNext(){clearTimeout(SHOW.t);if(++NEWS.i<NEWS.pages.length)newsStep();else showNext();}
+function newsStep(){
+  const g=NEWS.pages[NEWS.i],t=1500+Math.max(1,g.r.length)*600;
+  $('showOv').className='';
+  $('showOv').innerHTML=`<div class="shw" role="dialog" aria-modal="true" aria-label="Neuigkeiten aus dem Draft" onclick="if(!event.target.closest('button'))newsNext()">${showTop()}<div class="nw"><div${g.r.length<4?' class="one"':''}><h2 class="in">${g.t}</h2>${g.r.length?`<div class="nw-g">${g.r.map((r,i)=>`<div class="nw-r${r.me?' me':''}" style="--d:${(i*.12).toFixed(2)}s">${r.h}</div>`).join('')}</div>`:''}${g.p?`<p>${g.p}</p>`:''}<div class="sh-bar" style="--t:${t}ms"><i></i></div></div></div></div>`;
+  SHOW.t=setTimeout(newsNext,t);
 }
 
 /* ===================== FERNSEHER-MODUS ===================== */
@@ -2709,7 +2781,7 @@ function rTv(){
   if(p){
     const h=helmOf(p.pi),last=S.draft.picks.map((q,n)=>n).filter(n=>n<S.draft.cur&&S.draft.picks[n].action&&S.draft.picks[n].action.type!=='skip').pop();
     const lp=last==null?null:showInfo(last);
-    m.innerHTML=`<div class="shw col" style="--c:${deep(h.c)}">${showTop()}<div class="sh-no" aria-hidden="true">${h.n}</div><div class="tv-h">${helmSvg(h,600)}</div><div class="sh-l"><span class="slab-a">Am Zug, Pick ${S.draft.cur+1} von ${S.draft.picks.length}</span><div class="slab-b">${esc(PLAYERS[p.pi])}</div><span class="slab-c">${lp?`Zuletzt: ${esc(PLAYERS[lp.p.pi])} holt ${esc(lp.short(lp.got))}`:p.ph===1?'Phase 1, Driver Swap':'Phase 2, Open Draft'}</span></div></div>`;
+    m.innerHTML=`<div class="shw col" style="--c:${deep(h.c)}">${showTop()}<div class="sh-no" aria-hidden="true">${h.n}</div><div class="tv-h">${helmSvg(h,600)}</div><div class="sh-l"><span class="slab-a">Am Zug, Pick ${S.draft.cur+1} von ${S.draft.picks.length}</span><div class="slab-b">${esc(PLAYERS[p.pi])}</div><span class="slab-c">${lp?`Zuletzt: ${esc(PLAYERS[lp.p.pi])} ${lp.sw?'klaut':'holt'} ${esc(lp.short(lp.got))}`:p.ph===1?'Phase 1, Driver Swap':'Phase 2, Open Draft'}</span></div></div>`;
   }else m.innerHTML=raceHtml(true,560)||`<div class="shw"><div class="sh-big"><h2>F1 Fantasy Liga</h2><p>Saison ${YEAR()}</p></div></div>`;
   rTvSide();
 }
@@ -2982,7 +3054,7 @@ function reactHtml(y,id,n){
 function rReact(){document.querySelectorAll('[data-rx]').forEach(el=>{const [y,id,n]=el.dataset.rx.split('|');el.innerHTML=reactHtml(Number(y),id,Number(n));});}
 function pickRowHtml(e,n,g){
   const p=e.picks[n],a=p.a,skip=!a||a.type==='skip';
-  const t=!a?'noch offen':a.type==='skip'?'übersprungen':a.type==='swap'?`holt <b>${esc(a.gv)}</b> von ${esc(PLAYERS[a.ti])} und gibt ${esc(a.dv)}`:`holt <b>${esc(a.pv)}</b> für ${esc(a.dv===PLACEHOLDER?'Freie Wahl':a.dv)}`;
+  const t=!a?'noch offen':a.type==='skip'?'übersprungen':a.type==='swap'?`klaut <b>${esc(a.gv)}</b> von ${esc(PLAYERS[a.ti])} und gibt ${esc(a.dv)}`:`holt <b>${esc(a.pv)}</b> für ${esc(a.dv===PLACEHOLDER?'Freie Wahl':a.dv)}`;
   return `<div class="dr-p${skip?' skip':''}" style="--pc:${profColor(p.pi)}"><span class="w">${esc(PLAYERS[p.pi])}</span><span class="t">${t}</span>${g==null?'':`<span class="dr-g ${g>0?'up':g<0?'down':''}">${signed(g)} Pkt</span>`}${skip?'':`<span class="rxs" data-rx="${e.season}|${esc(e.id)}|${n}">${reactHtml(e.season,e.id,n)}</span>`}</div>`;
 }
 /* Die letzten Picks im laufenden Draft */
