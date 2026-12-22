@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>F1 Fantasy Liga 2026</title>
-<script>try{var h=document.documentElement,v=localStorage.getItem('f1_view')||'auto';h.setAttribute('data-theme',localStorage.getItem('f1_theme')==='light'?'light':'dark');if(v==='phone'||(v==='auto'&&innerWidth<=760))h.classList.add('mb');if(v==='phone')h.classList.add('mbf')}catch(e){}</script>
+<title>F1 Fantasy Liga</title>
+<script>try{var h=document.documentElement,v=localStorage.getItem('f1_view')||'auto';h.classList.add('wait');h.setAttribute('data-theme',localStorage.getItem('f1_theme')==='light'?'light':'dark');if(v==='phone'||(v==='auto'&&innerWidth<=760))h.classList.add('mb');if(v==='phone')h.classList.add('mbf')}catch(e){}</script>
 <meta name="theme-color" id="themeMeta" content="#0b0c0f">
 <!--PWA--><link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png"><!--/PWA-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@400;500;600;700&family=Saira+Extra+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@400;500;600;700&family=Saira+Extra+Condensed:wght@600;700;800&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#0c0c13;--bg2:#101019;--panel:#14141f;--panel2:#1b1b29;--line:#2a2a3d;--line2:#363650;
@@ -866,6 +866,33 @@ button.tw:hover{background:var(--panel2)}
 .sk-w i{position:absolute;left:0;width:46%;height:8px;background:#fff;opacity:0;animation:skw .62s linear infinite}
 .sk-w i:nth-child(1){top:20%}.sk-w i:nth-child(2){top:31%;height:4px;animation-delay:.14s}.sk-w i:nth-child(3){top:41%;height:12px;animation-delay:.3s}.sk-w i:nth-child(4){top:52%;height:4px;animation-delay:.42s}.sk-w i:nth-child(5){top:63%;animation-delay:.22s}
 @keyframes skw{0%{transform:translateX(-110%);opacity:.34}100%{transform:translateX(230%);opacity:.34}}
+/* Saisonwechsel */
+.wait body{visibility:hidden}
+.io{position:fixed;inset:0;z-index:960;overflow:hidden;background:#0b0c0f;color:#fff;cursor:pointer}
+.io-old{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#14060a;font-family:var(--disp);text-transform:uppercase}
+.io-old span{font-size:clamp(34px,5vw,64px);font-weight:700;color:#dfe2e8}.io-old b{font-size:clamp(150px,30vw,400px);line-height:.86;font-weight:800}
+.io-old.o26{background:#0c0c13;font-family:'Barlow Condensed','Arial Narrow',sans-serif}.io-old.o26 span{color:#b4b4cc}.io-old.o26 b{color:#f3f3fb}
+.io-old.go>*{animation:iofade 1.6s .9s linear both}
+@keyframes iofade{to{opacity:.13}}
+.io-amp{position:absolute;left:0;right:0;top:0;height:62%;display:flex;justify-content:center;gap:min(2.4vw,26px);animation:ioamp .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes ioamp{from{transform:translateY(-100%)}to{transform:none}}
+.io-amp div{display:flex;flex-direction:column;justify-content:flex-end;gap:min(2vw,18px);width:min(16.5vw,150px);height:100%;padding:min(2vw,18px);background:#000;border:2px solid #2c3038;border-top:0}
+.io-amp i{display:block;width:100%;aspect-ratio:1;border-radius:50%;background:#1b1d22}
+.io-amp i+i{--on:calc(.45s + var(--n)*.4s);animation:iolamp .06s var(--on) linear both,iooff .06s 2.95s linear forwards}
+@keyframes iolamp{to{background:#ff1e10;box-shadow:0 0 60px 14px rgba(255,30,16,.6)}}@keyframes iooff{from{background:#ff1e10;box-shadow:0 0 60px 14px rgba(255,30,16,.6)}to{background:#1b1d22;box-shadow:none}}
+.io-w{position:absolute;inset:0;pointer-events:none}.io-w i{position:absolute;top:-10%;bottom:-10%;left:-40%;width:200%;transform:translateX(0) skewX(-22deg);animation:iowipe .75s cubic-bezier(.7,0,.3,1) both}
+.io-w i:nth-child(1){background:#0b0c0f;animation-delay:.16s}.io-w i:nth-child(2){background:#fff;animation-delay:.08s}.io-w i:nth-child(3){background:#e10600}
+@keyframes iowipe{to{transform:translateX(140%) skewX(-22deg)}}
+.io-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.io-c span{font:700 clamp(34px,5vw,64px)/1 var(--disp);text-transform:uppercase;color:#dfe2e8}
+.io-c b{display:flex;font:800 clamp(190px,38vw,520px)/.84 var(--disp);letter-spacing:-.02em}
+.io-c em{font-style:normal;display:block;height:.84em;overflow:hidden}.io-c u{display:block;height:.84em;text-decoration:none}
+.io-c .roll{color:#ff2a1c}.io-c .roll u{animation:ioroll .6s .75s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes ioroll{to{transform:translateY(-100%)}}
+.io-c p{margin-top:18px;font:600 clamp(22px,2.4vw,32px)/1.2 var(--body)}
+.io-hs span{position:absolute;left:0;top:var(--y);animation:iohelm 1s calc(.5s + var(--n)*.2s) linear both}.io-hs svg{display:block;width:min(30vw,190px);height:auto}
+@keyframes iohelm{from{transform:translateX(-40vw)}to{transform:translateX(130vw)}}
+@media(prefers-reduced-motion:reduce){.io-hs,.io-w{display:none}.io-c .roll u:first-child{display:none}.io-amp i+i{background:#ff1e10}}
 /* Beim Öffnen: wer hat was geklaut und geholt */
 .nw{position:absolute;inset:84px 0 0;overflow:auto;padding:0 24px 24px;display:flex;flex-direction:column;justify-content:safe center;align-items:center}
 .nw>div{width:100%;max-width:1080px}.nw>div.one{max-width:760px}
@@ -980,6 +1007,7 @@ button.tw:hover{background:var(--panel2)}
 </div>
 
 <div class="hidden" id="showOv"></div>
+<div class="hidden" id="introOv"></div>
 <div class="hidden" id="cerOv"></div>
 <div class="hidden" id="tvScr"><div class="tv"><div class="tv-m" id="tvMain"></div><div class="tv-s" id="tvSide"></div></div></div>
 
@@ -1335,6 +1363,7 @@ const CFG={url:'https://tbvqxbyadzolltlgsoxv.supabase.co',key:'sb_publishable_pC
 
 let S={playerTeams:PLAYERS.map(()=>({drivers:['','','','',''],teams:['','']})),ranking:[],draft:null,appPhase:'teams'};
 const YEAR=()=>S.season||2026;
+const FIRST_YEAR=2027; // Bis zu dieser Saison läuft die alte Seite saison-2026.html
 let ME=null,poll=null;
 let abgabeMarked={};
 let DATA=null,DMAP={},TMAP={},STAT={drv:{},team:{}};
@@ -1570,7 +1599,7 @@ function startPoll(){
   let h=JSON.stringify(S),tick=0;
   poll=setInterval(async()=>{
     tick++;
-    try{const v=await dbR('state');if(v){const n=JSON.stringify(v);if(n!==h){h=n;S=v;fixNames(S);showSync();rerender();}}}catch{}
+    try{const v=await dbR('state');if(v){const n=JSON.stringify(v);if(n!==h){const y=YEAR();h=n;S=v;if(YEAR()<FIRST_YEAR){goOld();return;}fixNames(S);if(YEAR()>y)seasonIntro(YEAR());showSync();rerender();}}}catch{}
     if(tick%3===0){
       const cv=curView(),id=['vDraft','vHome'].includes(cv)&&S.draft?S.draft.id:SHOW.now!=null?SHOW.id:cv==='vLiga'&&LG.tab==='drafts'?(document.querySelector('[data-rx]')||{dataset:{rx:'||'}}).dataset.rx.split('|')[1]:null;
       if(id&&await loadReact(cv==='vLiga'?LG.dyear||YEAR():YEAR(),id)){rReact();if(cv==='vHome')rStart();}
@@ -1673,7 +1702,7 @@ document.addEventListener('click',e=>{
   if(o){const v=o.getAttribute('data-open'),i=v.indexOf(':');openCard(v.slice(0,i),v.slice(i+1));return;}
   if(!e.target.closest('.admin-menu')){const p=$('adminPop');if(p)p.classList.add('hidden');}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(CER.r&&!$('cerOv').classList.contains('hidden')){closeCeremony();return;}if(TV.on){stopTv();return;}if(SHOW.now!=null){closeShow();return;}closeCard();closeProfile();closeMod();}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(INTRO.y){introEnd();return;}if(CER.r&&!$('cerOv').classList.contains('hidden')){closeCeremony();return;}if(TV.on){stopTv();return;}if(SHOW.now!=null){closeShow();return;}closeCard();closeProfile();closeMod();}
   if(!$('cerOv').classList.contains('hidden')){if(e.key==='ArrowRight')cerNext(1);if(e.key==='ArrowLeft')cerNext(-1);}});
 
 /* ===================== REGELN ===================== */
@@ -3301,7 +3330,7 @@ async function newSeason(){
     await dbW('state',fresh);
     if(DATA&&(DATA.season||2026)===y)OLD_F1[y]=DATA;
     S=fresh;SEASONS=[rec].concat(SEASONS.filter(s=>s.year!==y));DRAFTS[y+1]=[];TIPS={};REPORTS={};REP_IMG={};POT_OLD=POT;POT=null;WISH=[];BADGE.key=null;PK={idx:-1};PREV_LINE=null;LG.year=null;LG.dyear=null;LG.draft=null;
-    setSync('ok');rLiga();showV('vLiga');toast(`Saison ${y+1} gestartet!`);
+    setSync('ok');goHome();seasonIntro(y+1);
   }catch{setSync('e');toast('Neustart fehlgeschlagen. Es wurde nichts zurückgesetzt.',1);}
 }
 function askRestore(){if(!ME?.isAdmin)return;openMod('Neustart zurücknehmen',`Die Saison ${YEAR()-1} wird wieder geöffnet. Was du schon für ${YEAR()} eingetragen hast, geht verloren.`,restoreSeason);}
@@ -3311,6 +3340,7 @@ async function restoreSeason(){
   try{
     const v=await dbR('state_'+y);if(!v)throw 0;
     await dbW('state',v);await dbD('season_'+y);
+    if(y<FIRST_YEAR){goOld();return;}
     S=v;SEASONS=SEASONS.filter(s=>s.year!==y);BADGE.key=null;POT=POT_OLD;POT_OLD=null;await loadLiga();rLiga();showV('vLiga');toast(`Saison ${y} ist wieder offen`);
   }catch{toast('Zurücknehmen fehlgeschlagen!',1);}
 }
@@ -3528,7 +3558,50 @@ async function togglePush(){
 }
 
 /* ===================== START ===================== */
-function boot(){initTheme();showLogin();if(/[?&]tv\b/.test(location.search))startTv();/*PWA*/initPwa();/*/PWA*/}
+function goPage(p){location.replace(p);}
+/* Zurück zum alten Design, solange die Saison 2027 noch nicht gestartet ist (auch nach "Neustart zurücknehmen") */
+function goOld(){if(poll)clearInterval(poll);try{localStorage.setItem('f1_saison','2026');if(ME)sessionStorage.setItem('f1_me',ME.name);}catch{}goPage('saison-2026.html');}
+async function boot(){
+  let last=0,known=false;try{known=localStorage.getItem('f1_theme')!=null;last=Number(localStorage.getItem('f1_saison'))||0;}catch{}
+  initTheme();/*PWA*/initPwa();/*/PWA*/
+  let y=0;try{const v=await Promise.race([dbR('state'),new Promise((_,n)=>setTimeout(n,6000))]);y=v?v.season||2026:2026;}catch{y=last||2026;}
+  if(y<FIRST_YEAR){goOld();return;}
+  document.documentElement.classList.remove('wait');showLogin();
+  if(/[?&]tv\b/.test(location.search)){startTv();return;}
+  let me=null;try{me=sessionStorage.getItem('f1_me');sessionStorage.removeItem('f1_me');}catch{}
+  if(me==='Admin'||PLAYERS.includes(me)){ME={name:me,isAdmin:me==='Admin',idx:PLAYERS.indexOf(me)};$('loginScr').classList.add('hidden');enterApp();}
+  // Geräte, die die App schon kennen, sehen den Saisonwechsel einmal
+  if(last?last<y:known)seasonIntro(y);else introSeen(y);
+}
+
+/* ===================== SAISONWECHSEL ===================== */
+/* Alte Saison, Startampel, neue Saison, amtierender Meister. Läuft auf jedem Gerät einmal, antippen springt weiter. */
+let INTRO={y:0,i:0,t:null,champ:null};
+const INTRO_WAIT=[1300,3300,3000,3000];
+function introSeen(y){try{localStorage.setItem('f1_saison',String(y));}catch{}}
+async function seasonIntro(y){
+  introSeen(y);INTRO={y,i:0,t:null,champ:null};introStep();
+  let rec=SEASONS.find(s=>s.year===y-1);
+  try{if(!rec)rec=await dbR('season_'+(y-1));if(!Object.keys(PROF).length)await loadProfiles();}catch{}
+  if(INTRO.y===y&&rec&&Array.isArray(rec.ranking)&&PLAYERS[rec.ranking[0]])INTRO.champ={pi:rec.ranking[0],tot:rec.tot};
+}
+function introEnd(){clearTimeout(INTRO.t);INTRO.y=0;const o=$('introOv');o.className='hidden';o.innerHTML='';}
+function introNext(){clearTimeout(INTRO.t);INTRO.i++;if(INTRO.i>3||(INTRO.i===3&&!INTRO.champ))introEnd();else introStep();}
+function introStep(){
+  const {y,i,champ}=INTRO;let h='';
+  if(i===0)h=`<div class="io-old${y===FIRST_YEAR?' o26':''}"><span>Saison</span><b>${y-1}</b></div>`;
+  else if(i===1)h=`<div class="io-old go${y===FIRST_YEAR?' o26':''}"><span>Saison</span><b>${y-1}</b></div><div class="io-amp" aria-hidden="true">${[0,1,2,3,4].map(n=>`<div><i></i><i style="--n:${n}"></i></div>`).join('')}</div>`;
+  else if(i===2){
+    const d=String(y),p=String(y-1),fly=PLAYERS.map((_,q)=>q).sort((a,b)=>(a*5)%8-(b*5)%8);
+    h=`<div class="shw io-new"><div class="io-hs" aria-hidden="true">${fly.map((q,n)=>`<span style="--n:${n};--y:${(n*37)%84}%">${helmSvg(Object.assign({},HELM0[q]&&{c:HELM0[q][0],k:'',c2:PTONE[HELM0[q][1]](HELM0[q][0]),p:helmOf(q).p,n:helmOf(q).n}),220)}</span>`).join('')}</div><div class="io-c"><span>Saison</span><b>${d.split('').map((c,n)=>c===p[n]?`<em>${c}</em>`:`<em class="roll"><u>${p[n]}</u><u>${c}</u></em>`).join('')}</b><p>Alles auf null. Los geht’s!</p></div></div><div class="io-w" aria-hidden="true"><i></i><i></i><i></i></div>`;
+  }else{
+    const hm=Object.assign({},helmOf(champ.pi),{c:GOLD,gold:true});if(!isChamp(champ.pi))hm.c2=PTONE[hm.k](GOLD);
+    h=`<div class="shw col" style="--c:${deep(GOLD)}"><div class="cer-h ph-in">${helmSvg(hm,innerWidth<=760?300:Math.min(560,innerWidth*.42))}</div><div class="sh-l"><span class="slab-a gold in">Titelverteidiger</span><div class="slab-b in2" style="--fs:76px">${esc(PLAYERS[champ.pi])}</div><span class="slab-c in3">Meister ${y-1}${Array.isArray(champ.tot)?`, ${fmtPts(champ.tot[champ.pi])} Punkte`:''}</span></div></div>`;
+  }
+  const o=$('introOv');o.className='';
+  o.innerHTML=`<div class="io" role="dialog" aria-modal="true" aria-label="Saison ${y} startet" onclick="introNext()">${h}</div>`;
+  INTRO.t=setTimeout(introNext,INTRO_WAIT[i]);
+}
 boot();
 
 </script>

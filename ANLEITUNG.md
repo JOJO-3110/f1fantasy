@@ -49,6 +49,10 @@ Wird der Lauf rot: Lauf öffnen, den Schritt „Daten holen und speichern“ auf
 
 Auf der Ranking-Seite auf **Ranking aus Fantasy-Punkten übernehmen** klicken, prüfen und **Weiter**. Rennpunkte, Gesamtstand und DNFs kommen aus den Daten, der Rest läuft wie bisher. Bei Gleichstand zeigt die App eine Warnung, die Reihenfolge kannst du von Hand ändern.
 
+## Umstieg auf das Design 2027
+
+Bis zum Start der Saison 2027 zeigt die App das alte Design (`saison-2026.html`). Drückt der Admin auf der Seite **Liga** auf **Saison 2027 starten**, wechseln alle Geräte von selbst zum neuen Design (`index.html`). Jeder sieht dabei einmal eine kurze Animation. **Neustart zurücknehmen** holt auch das alte Design zurück.
+
 ## Neu für 2027: Design, Startseite und Draft-Show
 
 - **Startseite:** Dein Platz, dein Kader, das nächste Rennen mit Countdown und ein großer Balken, wenn du dran bist.

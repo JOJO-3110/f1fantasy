@@ -5,7 +5,7 @@
    - Schriften werden zwischengespeichert.
    - Daten (Supabase, F1-Feeds) und Fotos gehen immer direkt ans Netz und werden nie gespeichert. */
 const V = 'f1-liga-v3';
-const SHELL = ['./', 'index.html', 'strecken.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
+const SHELL = ['./', 'index.html', 'saison-2026.html', 'strecken.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -24,9 +24,10 @@ self.addEventListener('fetch', e => {
   if (!same && !font) return; // Supabase, OpenF1, Fotos: nicht anfassen
 
   if (req.mode === 'navigate') {
+    const page = url.pathname.endsWith('/saison-2026.html') ? 'saison-2026.html' : 'index.html';
     e.respondWith(
-      fetch(req).then(res => { const copy = res.clone(); caches.open(V).then(c => c.put('index.html', copy)); return res; })
-        .catch(() => caches.match('index.html').then(r => r || caches.match('./')))
+      fetch(req).then(res => { const copy = res.clone(); if (res.ok) caches.open(V).then(c => c.put(page, copy)); return res; })
+        .catch(() => caches.match(page).then(r => r || caches.match('./')))
     );
     return;
   }
