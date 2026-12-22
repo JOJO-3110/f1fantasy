@@ -1,6 +1,6 @@
 """Zeichnet die Streckenumrisse aus echten GPS-Daten (FastF1) und schreibt sie nach strecken.js.
 Einmalig nötig, wenn eine neue Strecke dazukommt: LISTE ergänzen und das Skript laufen lassen."""
-import json, os
+import os
 import numpy as np, fastf1
 
 LISTE = {
@@ -29,11 +29,22 @@ def vereinfachen(p, tol):
     return np.vstack([vereinfachen(p[:i + 1], tol)[:-1], vereinfachen(p[i:], tol)])
 
 aus, fehler = {}, []
+def runde(jahr, name):
+    s = fastf1.get_session(jahr, name, 'Q')
+    s.load(laps=True, telemetry=True, weather=False, messages=False)
+    return s, s.laps.pick_fastest().get_pos_data()
+
+# Neuere Rennen sind ohne F1-Konto oft gesperrt, darum notfalls ein älteres Jahr derselben Strecke
 for key, (jahr, name) in LISTE.items():
     try:
-        s = fastf1.get_session(jahr, name, 'Q')
-        s.load(laps=True, telemetry=True, weather=False, messages=False)
-        pos = s.laps.pick_fastest().get_pos_data()
+        for j in [jahr] + [x for x in range(2025, 2017, -1) if x < jahr]:
+            try:
+                s, pos = runde(j, name)
+                break
+            except Exception as e:
+                print('  ', key, j, repr(e)[:90], flush=True)
+        else:
+            raise RuntimeError('kein Jahr verfügbar')
         p = pos[['X', 'Y']].to_numpy(float)
         p = p[~np.isnan(p).any(axis=1)]
         try:
@@ -46,7 +57,7 @@ for key, (jahr, name) in LISTE.items():
         p *= 1000 / p.max()
         r = vereinfachen(p, 2.5).round().astype(int)
         aus[key] = r.tolist()
-        print('OK', key, s.event['EventName'], s.event['Location'], len(r), flush=True)
+        print('OK', key, j, s.event['EventName'], s.event['Location'], len(r), flush=True)
     except Exception as e:
         fehler.append(key)
         print('FEHLER', key, repr(e)[:200], flush=True)
