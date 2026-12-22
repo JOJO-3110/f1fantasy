@@ -54,6 +54,7 @@ Auf der Ranking-Seite auf **Ranking aus Fantasy-Punkten übernehmen** klicken, p
 - **Limit 3:** Jeder Fahrer und jedes Team kann jetzt bei bis zu 3 Spielern gleichzeitig sein (vorher 2). Der Wert steht als `MAX_OWN` oben in der `index.html`.
 - **Seite „Liga“:** Saison-Rückblick mit Bild für die Gruppe, Draft-Archiv, Ewige Tabelle und Abzeichen.
 - **Saison abschließen (Admin):** Unter **Liga → Saison** den Endstand eintragen, dann **Saison 2027 starten**. Die alte Saison kommt ins Archiv, Kader und Punkte werden geleert. Solange noch kein neuer Draft gelaufen ist, geht **Neustart zurücknehmen**. Der Datenabruf stellt sich von selbst auf die neue Saison um.
+- **Einsatz (Admin):** Unter **Liga → Einsatz** trägst du Einsatz, Mitspieler und die Verteilung für Platz 1 bis 3 ein. Sobald der Endstand eingetragen ist, erscheint dort die Liste zum Abhaken, wer bezahlt hat. Die Beträge rechnet die App aus, bezahlt wird außerhalb.
 - **Saisontipps:** Ab dem Neustart tippt jeder unter **Liga → Saison** Meister, Letzten und Fahrer der Saison. Das geht bis zum Tag vor dem ersten Rennen.
 - **Draft:** Wunschliste (Karte öffnen, **Vormerken**), Reaktionen auf Picks und **Menü → Mein Team** für Teamname und Farbe.
 - **Mitteilungen:** **Menü → Mitteilungen einschalten**. Auf dem iPhone geht das nur in der installierten App. Verschickt wird über die Supabase-Funktion `push` (`supabase/functions/push`, Tabellen in `supabase/migrations`). Die Funktion läuft ohne JWT-Prüfung (`verify_jwt` aus), weil die App keine echten Logins hat.
