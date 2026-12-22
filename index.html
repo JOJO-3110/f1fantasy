@@ -636,6 +636,10 @@ select option{background:var(--panel);color:var(--ink)}
 .rx b{font:700 12px/1 var(--body);color:var(--ink2)}.rx.on{border-color:var(--ink)}
 .rx:disabled{cursor:default}
 .tip-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pot-c{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 14px;background:var(--panel2);border:1px solid var(--line);font:600 14px/1 var(--body);cursor:pointer}
+.pot-c input{width:18px;height:18px;accent-color:var(--redf)}
+.pot-p.ok{color:var(--green);border-color:var(--green)}
+#potSave:disabled{opacity:.45;cursor:not-allowed}
 .mb .tip-grid{grid-template-columns:1fr}
 .mb .rxs{order:4;width:100%;margin-left:0}.mb .rx{min-height:40px;padding:0 12px}
 .mb .lg-tabs{display:grid;grid-template-columns:1fr 1fr}
@@ -2128,7 +2132,8 @@ function initPwa(){
      profile_<Nr>        Teamname und Farbe eines Spielers
      wish_<Nr>           Wunschliste eines Spielers
      react_<Jahr>_<id>_<Nr>  Reaktionen eines Spielers auf die Picks eines Drafts
-     tipp_<Jahr>_<Nr>    Saisontipps eines Spielers */
+     tipp_<Jahr>_<Nr>    Saisontipps eines Spielers
+     pot_<Jahr>          Einsatz, Mitspieler, Bezahlt-Haken und Verteilung */
 let DRAFTS={},SEASONS=[],PROF={},WISH=[],OLD_F1={};
 let LG={tab:'saison',year:null,dyear:null,draft:null};
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -2142,7 +2147,7 @@ async function loadDrafts(y){DRAFTS[y]=(await dbL(`draft_${y}_`)).map(x=>x.value
 async function loadProfiles(){try{const p={};(await dbL('profile_')).forEach(x=>{p[x.key.slice(8)]=x.value;});PROF=p;return true;}catch{return false;}}
 async function loadLiga(){
   try{
-    const [s]=await Promise.all([dbL('season_'),loadDrafts(YEAR()),loadProfiles(),loadTips()]);
+    const [s]=await Promise.all([dbL('season_'),loadDrafts(YEAR()),loadProfiles(),loadTips(),loadPot()]);
     SEASONS=s.map(x=>x.value).sort((a,b)=>b.year-a.year);BADGE.key=null;
     return true;
   }catch{return false;}
@@ -2432,6 +2437,7 @@ function buildRecap(){
     }
     r.dream=dreamTeam(ds,ts);
   }
+  if(potOk(POT))r.pot={stake:POT.stake,in:POT.in.slice(),split:POT.split.slice()};
   return r;
 }
 function standTable(r){
@@ -2448,7 +2454,7 @@ function rSeason(){
   $('lgRight').innerHTML=(years.length>1?`<select aria-label="Saison" style="width:auto;margin:0" onchange="LG.year=Number(this.value);rLiga()">${years.map(v=>`<option value="${v}"${v===y?' selected':''}>Saison ${v}</option>`).join('')}</select>`:'')+(r.ranking?'<button class="btn btn-red" onclick="shareRecap()">Bild für die Gruppe</button>':'');
   const champ=r.final&&r.ranking?`<div class="nextrace" style="border-top-color:var(--gold)"><span class="nr-l">Meister ${y}</span><span class="nr-n">${esc(PLAYERS[r.ranking[0]])}</span><span class="nr-s">${fmtPts(r.tot[r.ranking[0]])} Punkte, ${fmtPts(Math.round((r.tot[r.ranking[0]]-r.tot[r.ranking[1]])*10)/10)} vor ${esc(PLAYERS[r.ranking[1]])}</span></div>`:'';
   const dream=r.dream?`<div class="sec-head lg-sec"><h2 class="h2">Traumteam der Saison</h2><span class="sec-hint">Das beste erlaubte Team nach euren Regeln, zusammen ${fmtPts(r.dream.sum)} Punkte</span></div><div class="team-row">${r.dream.d.concat(r.dream.t).map((n,i)=>`<span class="owner">${esc(i<5?n:'Team '+n)}</span>`).join('')}</div>`:'';
-  $('lgBody').innerHTML=(old?'':seasonAdminHtml())+champ+`<div class="sec-head"><h2 class="h2">${r.final?'Endstand':'Tabelle'}</h2></div>`+standTable(r)+
+  $('lgBody').innerHTML=(old?'':seasonAdminHtml())+champ+`<div class="sec-head"><h2 class="h2">${r.final?'Endstand':'Tabelle'}</h2></div>`+standTable(r)+potWinHtml(r)+
     (r.tiles.length?`<div class="sec-head lg-sec"><h2 class="h2">Höhepunkte</h2></div><div class="tiles">${r.tiles.map(t=>tileHtml(t.c,t.l,t.b,t.u,t.n,t.s)).join('')}</div>`:'')+dream+tipsHtml(r,!!old);
 }
 
@@ -2495,7 +2501,7 @@ async function newSeason(){
     const fresh={playerTeams:PLAYERS.map(()=>({drivers:['','','','',''],teams:['','']})),ranking:[],draft:null,appPhase:'teams',season:y+1,cycle:(S.cycle||0)+1};
     await dbW('state',fresh);
     if(DATA&&(DATA.season||2026)===y)OLD_F1[y]=DATA;
-    S=fresh;SEASONS=[rec].concat(SEASONS.filter(s=>s.year!==y));DRAFTS[y+1]=[];TIPS={};WISH=[];BADGE.key=null;PK={idx:-1};PREV_LINE=null;LG.year=null;LG.dyear=null;LG.draft=null;
+    S=fresh;SEASONS=[rec].concat(SEASONS.filter(s=>s.year!==y));DRAFTS[y+1]=[];TIPS={};POT_OLD=POT;POT=null;WISH=[];BADGE.key=null;PK={idx:-1};PREV_LINE=null;LG.year=null;LG.dyear=null;LG.draft=null;
     setSync('ok');rLiga();showV('vLiga');toast(`Saison ${y+1} gestartet!`);
   }catch{setSync('e');toast('Neustart fehlgeschlagen. Es wurde nichts zurückgesetzt.',1);}
 }
@@ -2506,8 +2512,90 @@ async function restoreSeason(){
   try{
     const v=await dbR('state_'+y);if(!v)throw 0;
     await dbW('state',v);await dbD('season_'+y);
-    S=v;SEASONS=SEASONS.filter(s=>s.year!==y);BADGE.key=null;await loadLiga();rLiga();showV('vLiga');toast(`Saison ${y} ist wieder offen`);
+    S=v;SEASONS=SEASONS.filter(s=>s.year!==y);BADGE.key=null;POT=POT_OLD;POT_OLD=null;await loadLiga();rLiga();showV('vLiga');toast(`Saison ${y} ist wieder offen`);
   }catch{toast('Zurücknehmen fehlgeschlagen!',1);}
+}
+
+/* ===================== EINSATZ UND PREISGELD =====================
+   Nur eine Übersicht: Die App rechnet aus, wer wie viel bekommt. Bezahlt wird außerhalb. */
+let POT=null,POT_OLD=null,POT_OPEN=false; // POT_OLD: letzte Saison, falls dort noch jemand zahlen muss
+const eur=c=>(c/100).toLocaleString('de-DE',{style:'currency',currency:'EUR',minimumFractionDigits:c%100?2:0,maximumFractionDigits:2});
+const potOk=p=>!!(p&&p.stake>0&&Array.isArray(p.in)&&p.in.length>=3&&Array.isArray(p.split)&&p.split.length===3);
+async function loadPot(){try{[POT,POT_OLD]=await Promise.all([dbR('pot_'+YEAR()),dbR('pot_'+(YEAR()-1))]);return true;}catch{return false;}}
+/* Beträge in Cent. Was beim Runden übrig bleibt, bekommt der Erste. */
+function potPrizes(p){
+  const total=p.stake*p.in.length,z=p.split.map(x=>Math.floor(total*x/100));
+  z[0]+=total-z[0]-z[1]-z[2];
+  return {total,z};
+}
+/* Die besten drei von denen, die mitspielen */
+function potTop(p,ranking){return (ranking||[]).filter(pi=>p.in.includes(pi)).slice(0,3);}
+function potPodium(p,ranking,final){
+  const {z}=potPrizes(p),top=potTop(p,ranking),col=['var(--gold)','var(--silver)','var(--bronze)'];
+  return `<div class="tiles">${z.map((v,i)=>`<div class="tile" style="border-top-color:${col[i]}"><div class="tile-l">${i+1}. Platz · ${String(p.split[i]).replace('.',',')} %</div><div class="tile-b"><span style="color:${col[i]}">${eur(v)}</span></div><div class="tile-n">${top[i]==null?'Noch offen':esc(PLAYERS[top[i]])}</div><div class="tile-s">${top[i]==null?'Noch kein Tabellenstand':final?'Gewonnen':'Nach aktuellem Stand'}</div></div>`).join('')}</div>`;
+}
+/* Gewinner im Saison-Rückblick */
+function potWinHtml(r){
+  if(!r.final||!potOk(r.pot))return '';
+  return `<div class="sec-head lg-sec"><h2 class="h2">Preisgeld</h2><span class="sec-hint">${eur(potPrizes(r.pot).total)} im Topf</span></div>${potPodium(r.pot,r.ranking,true)}`;
+}
+function rPot(){
+  const y=YEAR(),adm=!!(ME&&ME.isAdmin),r=buildRecap();
+  $('lgTitle').textContent='Einsatz '+y;$('lgSub').textContent='Was im Topf liegt und wer am Ende wie viel bekommt.';$('lgRight').innerHTML='';
+  // Nach dem Neustart bleibt die Liste der letzten Saison stehen, bis alle bezahlt haben
+  const old=potOk(POT_OLD)&&POT_OLD.in.some(pi=>!POT_OLD.paid.includes(pi))?potPayHtml(POT_OLD,y-1)+'<div style="height:34px"></div>':'';
+  if(adm&&(POT_OPEN||!potOk(POT))){POT_OPEN=true;$('lgBody').innerHTML=old+potFormHtml(y);potCalc();return;}
+  if(!potOk(POT)){$('lgBody').innerHTML=old+'<div class="coll-empty">Der Admin hat noch keinen Einsatz eingetragen.</div>';return;}
+  const p=POT,{total}=potPrizes(p);
+  if(adm)$('lgRight').innerHTML='<button class="btn" onclick="POT_OPEN=true;rLiga()">Bearbeiten</button>';
+  $('lgBody').innerHTML=old+`<div class="nextrace" style="border-top-color:var(--gold)"><span class="nr-l">Im Topf</span><span class="nr-n">${eur(total)}</span><span class="nr-s">${p.in.length} Spieler zahlen je ${eur(p.stake)}</span></div>`+
+    potPodium(p,r.ranking,r.final)+
+    (r.final?potPayHtml(p,y):`<div class="sec-head lg-sec"><h2 class="h2">Wer spielt mit?</h2><span class="sec-hint">Bezahlt wird erst am Ende der Saison</span></div><div class="team-row">${p.in.map(pi=>`<span class="owner">${esc(PLAYERS[pi])}</span>`).join('')}</div>`);
+}
+/* Bezahlt wird am Saisonende: die Liste erscheint, sobald der Endstand eingetragen ist */
+function potPayHtml(p,y){
+  const adm=!!(ME&&ME.isAdmin),n=p.in.filter(pi=>p.paid.includes(pi)).length;
+  return `<div class="sec-head lg-sec"><h2 class="h2">Bezahlen ${y}</h2><span class="sec-hint">${n} von ${p.in.length} haben ${eur(p.stake)} bezahlt${adm?', zum Ändern antippen':''}</span></div><div class="team-row">${p.in.map(pi=>{const on=p.paid.includes(pi),t=`${esc(PLAYERS[pi])} · ${on?'bezahlt ✓':'offen'}`;return adm?`<button class="btn btn-sm pot-p${on?' ok':''}" aria-pressed="${on}" onclick="togglePaid(${y},${pi})">${t}</button>`:`<span class="owner pot-p${on?' ok':''}">${t}</span>`;}).join('')}</div>`;
+}
+function potFormHtml(y){
+  // Für eine neue Saison die Werte der letzten vorschlagen
+  const last=SEASONS.length&&SEASONS[0].recap?SEASONS[0].recap.pot:null,p=potOk(POT)?POT:potOk(last)?last:{stake:0,in:PLAYERS.map((_,i)=>i),split:[50,30,20]};
+  return `<div class="lg-adm"><b>Einsatz ${y}</b><p>Trag ein, was jeder zahlt, wer mitspielt und wie der Topf aufgeteilt wird. Wer nicht mitspielt, wird bei den Gewinnern übersprungen.</p>
+  <label class="totals-f" style="max-width:220px"><span>Einsatz pro Spieler in Euro</span><input class="ifield" style="margin:0" id="potStake" type="text" inputmode="decimal" placeholder="z. B. 10" value="${p.stake?String(p.stake/100).replace('.',','):''}" oninput="potCalc()"></label>
+  <div class="ilabel" style="margin-top:20px">Wer spielt mit?</div><div class="team-row">${PLAYERS.map((n,i)=>`<label class="pot-c"><input type="checkbox" id="potIn_${i}"${p.in.includes(i)?' checked':''} onchange="potCalc()"><span>${esc(n)}</span></label>`).join('')}</div>
+  <div class="ilabel" style="margin-top:20px">Verteilung in Prozent</div><div class="totals-grid tip-grid">${[0,1,2].map(i=>`<label class="totals-f"><span>${i+1}. Platz</span><input class="ifield" style="margin:0" id="potS_${i}" type="text" inputmode="decimal" value="${String(p.split[i]).replace('.',',')}" oninput="potCalc()"></label>`).join('')}</div>
+  <p id="potInfo" role="status"></p><div class="ph-right">${potOk(POT)?'<button class="btn" onclick="POT_OPEN=false;rLiga()">Abbrechen</button>':''}<button class="btn btn-red" id="potSave" onclick="savePot()">Speichern</button></div></div>`;
+}
+function potRead(){
+  const n=id=>{const t=$(id).value.trim().replace(',','.');return /^\d+(\.\d+)?$/.test(t)?Number(t):NaN;};
+  const p={stake:Math.round(n('potStake')*100),in:PLAYERS.map((_,i)=>i).filter(i=>$('potIn_'+i).checked),split:[0,1,2].map(i=>n('potS_'+i))};
+  const sum=p.split.reduce((a,v)=>a+v,0);
+  let err='';
+  if(!(p.stake>0))err='Trag einen Einsatz ein.';
+  else if(p.in.length<3)err='Es müssen mindestens 3 mitspielen.';
+  else if(p.split.some(v=>!Number.isFinite(v)))err='Trag für alle drei Plätze eine Zahl ein.';
+  else if(Math.abs(sum-100)>0.001)err=`Zusammen müssen es 100 % sein, gerade sind es ${sum.toLocaleString('de-DE')} %.`;
+  else if(p.split[0]<p.split[1]||p.split[1]<p.split[2])err='Der bessere Platz darf nicht weniger bekommen.';
+  return {p,err};
+}
+function potCalc(){
+  const {p,err}=potRead();$('potSave').disabled=!!err;
+  if(err){$('potInfo').textContent=err;return;}
+  const {total,z}=potPrizes(p);$('potInfo').innerHTML=`Im Topf sind <b>${eur(total)}</b>. 1. Platz <b>${eur(z[0])}</b>, 2. Platz <b>${eur(z[1])}</b>, 3. Platz <b>${eur(z[2])}</b>.`;
+}
+async function writePot(v){const old=POT;POT=v;try{await dbW('pot_'+YEAR(),v);return true;}catch{POT=old;toast('Speichern fehlgeschlagen!',1);return false;}}
+async function savePot(){
+  if(!ME?.isAdmin)return;
+  const {p,err}=potRead();if(err){toast(err,1);return;}
+  p.paid=(POT&&POT.paid||[]).filter(pi=>p.in.includes(pi));
+  if(await writePot(p)){POT_OPEN=false;rLiga();toast('Einsatz gespeichert!');}
+}
+async function togglePaid(y,pi){
+  const cur=y===YEAR()?POT:POT_OLD;if(!ME?.isAdmin||!cur)return;
+  const v=Object.assign({},cur,{paid:cur.paid.includes(pi)?cur.paid.filter(x=>x!==pi):cur.paid.concat([pi])});
+  try{await dbW('pot_'+y,v);if(y===YEAR())POT=v;else POT_OLD=v;}catch{toast('Speichern fehlgeschlagen!',1);return;}
+  if(POT_OPEN){const p=potRead().p,keep=[$('potStake').value,p.in,[0,1,2].map(i=>$('potS_'+i).value)];rPot();$('potStake').value=keep[0];PLAYERS.forEach((_,i)=>{$('potIn_'+i).checked=keep[1].includes(i);});keep[2].forEach((x,i)=>{$('potS_'+i).value=x;});potCalc();}
+  else rLiga();
 }
 
 /* ===================== SAISONTIPPS ===================== */
@@ -2568,10 +2656,11 @@ function rAllTime(){
 function rLiga(){
   // Eine offene Eingabe nicht durch die automatische Aktualisierung überschreiben
   const ae=document.activeElement;
+  if(POT_OPEN&&LG.tab==='pot'&&$('potStake'))return; // laufende Eingabe nicht überschreiben
   if($('lgBody').contains(ae)&&((FIN_OPEN&&ae.tagName==='INPUT')||ae.tagName==='SELECT'))return;
   const keep=['tpC','tpL','tpD'].map(i=>$(i)&&[i,$(i).value]).filter(Boolean),fin=FIN_OPEN&&$('fin_0')?PLAYERS.map((_,i)=>$('fin_'+i).value):null;
-  $('lgTabs').innerHTML=[['saison','Saison'],['drafts','Draft-Archiv'],['ewig','Ewige Tabelle'],['abz','Abzeichen']].map(([k,t])=>`<button class="btn btn-sm${LG.tab===k?' on':''}" onclick="FIN_OPEN=false;LG.tab='${k}';rLiga()">${t}</button>`).join('');
-  ({saison:rSeason,drafts:rDrafts,ewig:rAllTime,abz:rBadges}[LG.tab]||rSeason)();
+  $('lgTabs').innerHTML=[['saison','Saison'],['drafts','Draft-Archiv'],['ewig','Ewige Tabelle'],['abz','Abzeichen'],['pot','Einsatz']].map(([k,t])=>`<button class="btn btn-sm${LG.tab===k?' on':''}" onclick="FIN_OPEN=false;POT_OPEN=false;LG.tab='${k}';rLiga()">${t}</button>`).join('');
+  ({saison:rSeason,drafts:rDrafts,ewig:rAllTime,abz:rBadges,pot:rPot}[LG.tab]||rSeason)();
   keep.forEach(([i,v])=>{if($(i)&&v)$(i).value=v;});
   if(fin&&$('fin_0'))fin.forEach((v,i)=>{$('fin_'+i).value=v;});
 }
