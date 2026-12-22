@@ -4,8 +4,8 @@
    - Symbole und Manifest kommen aus dem Zwischenspeicher.
    - Schriften werden zwischengespeichert.
    - Daten (Supabase, F1-Feeds) und Fotos gehen immer direkt ans Netz und werden nie gespeichert. */
-const V = 'f1-liga-v2';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
+const V = 'f1-liga-v3';
+const SHELL = ['./', 'index.html', 'strecken.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

@@ -49,6 +49,18 @@ Wird der Lauf rot: Lauf öffnen, den Schritt „Daten holen und speichern“ auf
 
 Auf der Ranking-Seite auf **Ranking aus Fantasy-Punkten übernehmen** klicken, prüfen und **Weiter**. Rennpunkte, Gesamtstand und DNFs kommen aus den Daten, der Rest läuft wie bisher. Bei Gleichstand zeigt die App eine Warnung, die Reihenfolge kannst du von Hand ändern.
 
+## Neu für 2027: Design, Startseite und Draft-Show
+
+- **Startseite:** Dein Platz, dein Kader, das nächste Rennen mit Countdown und ein großer Balken, wenn du dran bist.
+- **Strecke und Flagge:** Beim nächsten Rennen und im Rückblick liegt die Landesflagge im Hintergrund, davor der Umriss der Strecke. Für Madrid gibt es noch keinen Umriss, dort steht nur die Flagge.
+- **Eigener Helm:** Unter **Menü → Mein Team** wählst du Farben, Muster und Startnummer.
+- **Draft-Show:** Jeder Pick wird kurz groß gezeigt. Ausschalten geht pro Gerät unter **Menü → Draft-Show**.
+- **Fernseher-Modus:** Adresse der Seite mit `?tv` am Ende öffnen oder auf der Login-Seite antippen. Solange er läuft, verraten die Handys den Pick nicht.
+- **Fahrer-Profil:** Fahrer oder Team antippen: Punkte pro Rennen und wer ihn wann hatte (bekannt seit dem Draft vom 4.12.2026).
+- **Rennbericht:** Entsteht, sobald der Admin Ranking und DNFs bestätigt. Er steht im **Rückblick** und lässt sich als Bild teilen.
+- **Rekorde und Siegerehrung:** Unter **Liga**. Die Siegerehrung geht, sobald der Endstand eingetragen ist.
+- **Meister:** Der letzte Meister hat einen goldenen Rang und den Titel unter dem Namen.
+
 ## Neu: Liga, Saisonwechsel und Mitteilungen
 
 - **Limit 3:** Jeder Fahrer und jedes Team kann jetzt bei bis zu 3 Spielern gleichzeitig sein (vorher 2). Der Wert steht als `MAX_OWN` oben in der `index.html`.
@@ -69,7 +81,6 @@ Auf der Ranking-Seite auf **Ranking aus Fantasy-Punkten übernehmen** klicken, p
 - **Hell und Dunkel:** Oben rechts wechselt ein Knopf zwischen den Modi. Die Wahl wird pro Gerät gemerkt.
 - **Tabelle:** Der Verlauf der Gesamtpunkte, umschaltbar auf Plätze. Er beginnt, wenn du die Gesamtpunkte einträgst, und wächst mit jedem Ranking, das du bestätigst. Mit nur einem Stand gibt es noch keine Linie.
 - **Rückblick:** Team des Rennens, Fahrer des Rennens, Pech des Rennens und Spieler des Rennens. Der Spieler des Rennens erscheint nur für Rennen, deren Ranking du bestätigt hast.
-- **Kartenrückseite:** Auf der Rückseite stehen die Fantasy-Punkte der letzten 8 Rennen und der Trend. Umdrehen mit „Rückseite: Form“ oder durch Antippen der Karte.
 - **Draft:** Oben die Startaufstellung mit der Reihenfolge und dem Hinweis, wie viele Züge es noch bis zu dir sind. Darunter wählst du Fahrer und Teams als Karten statt aus Listen. Gesperrte Karten sind ausgegraut und nennen den Grund. Rechts siehst du deinen Kader danach mit dem Ø Rating vorher und nachher.
 - Ein Team, das ein Spieler gerade abgegeben hat, kann er im selben Draft nicht zurückholen. Das gilt jetzt auf allen Geräten.
 
