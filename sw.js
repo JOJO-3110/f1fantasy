@@ -4,7 +4,7 @@
    - Symbole und Manifest kommen aus dem Zwischenspeicher.
    - Schriften werden zwischengespeichert.
    - Daten (Supabase, F1-Feeds) und Fotos gehen immer direkt ans Netz und werden nie gespeichert. */
-const V = 'f1-liga-v1';
+const V = 'f1-liga-v2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -43,4 +43,20 @@ self.addEventListener('fetch', e => {
     if (res && res.ok) { const copy = res.clone(); caches.open(V).then(c => c.put(req, copy)); }
     return res;
   })));
+});
+
+/* Mitteilung "Du bist dran" */
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data.json(); } catch { /* ohne Inhalt */ }
+  e.waitUntil(self.registration.showNotification(d.title || 'F1 Liga', {
+    body: d.body || '', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'f1-turn', renotify: true,
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => {
+    const c = l.find(x => x.url.startsWith(self.registration.scope));
+    return c ? c.focus() : self.clients.openWindow('./');
+  }));
 });
